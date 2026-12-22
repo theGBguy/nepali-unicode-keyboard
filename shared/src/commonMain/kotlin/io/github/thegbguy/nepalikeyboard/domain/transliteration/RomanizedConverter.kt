@@ -11,6 +11,7 @@ package io.github.thegbguy.nepalikeyboard.domain.transliteration
  * - A word-final consonant keeps its inherent `a` (`ghar` → घर), as Nepali is written.
  * - Capitals give retroflex letters (`T` ट, `Th` ठ, `D` ड, `Dh` ढ, `N` ण, `Sh` ष); `S` is श,
  *   as in Hamro Nepali and other Romanized keyboards, so both sibilants have a capital key.
+ * - `x` is छ, as in chat spelling (`xa` छ, `garxu` गर्छु); क्ष is `ksh`.
  * - `ng` ङ, `yn` ञ, `gy` ज्ञ.
  * - `M` anusvara ं, `H` visarga ः, `~` or `^` chandrabindu ँ, `.` purna biram ।, digits → Nepali.
  * - `ou` is औ like `au`.
@@ -29,9 +30,9 @@ object RomanizedConverter {
         "T" to "ट", "D" to "ड", "N" to "ण", "S" to "श",
         "k" to "क", "g" to "ग", "c" to "च", "j" to "ज", "t" to "त", "d" to "द", "n" to "न",
         "p" to "प", "f" to "फ", "b" to "ब", "m" to "म", "y" to "य", "r" to "र", "l" to "ल",
-        "w" to "व", "v" to "व", "s" to "स", "h" to "ह", "x" to "क्ष", "z" to "ज", "q" to "क",
+        "w" to "व", "v" to "व", "s" to "स", "h" to "ह", "x" to "छ", "z" to "ज", "q" to "क",
         "K" to "क", "G" to "ग", "J" to "ज", "P" to "प", "B" to "ब", "L" to "ल",
-        "Y" to "य", "R" to "र", "V" to "व", "W" to "व", "F" to "फ", "C" to "च", "Z" to "ज"
+        "Y" to "य", "R" to "र", "V" to "व", "W" to "व", "F" to "फ", "C" to "च", "X" to "छ", "Z" to "ज"
     ).sortedByDescending { it.first.length }
 
     /** Vowels as (romanized, independent letter, vowel sign), longest first. */

@@ -199,7 +199,7 @@ class NepaliWordEngineTest {
             "e" to "ए", "ai" to "ऐ", "o" to "ओ", "au" to "औ", "ou" to "औ", "aH" to "अः",
             "ka" to "क", "kaa" to "का", "cha" to "च", "chha" to "छ", "jha" to "झ", "Da" to "ड", "Dha" to "ढ",
             "tha" to "थ", "pha" to "फ", "ba" to "ब", "ya" to "य", "wa" to "व", "sa" to "स", "sha" to "श",
-            "Sha" to "ष", "tra" to "त्र", "shra" to "श्र", "gya" to "ज्ञ", "xa" to "क्ष",
+            "Sha" to "ष", "tra" to "त्र", "shra" to "श्र", "gya" to "ज्ञ", "xa" to "छ", "ksha" to "क्ष",
             "M" to "ं", "H" to "ः", "~" to "ँ", "om" to "ॐ"
         )
         // The words the letter could stand for follow it in the strip

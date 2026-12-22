@@ -51,15 +51,17 @@ class WordIndex private constructor(
      * common word typed loosely beats a rare word typed exactly only when it's much more common.
      */
     fun lookup(typed: String, limit: Int = 4): List<Match> {
-        val normalized = SoundKey.normalize(typed)
-        val key = search(keys, keyOffsets, SoundKey.looseKey(normalized))
-        if (key < 0) return emptyList()
         val best = LinkedHashMap<Int, Double>()
-        for (e in keyEntries[key] until keyEntries[key + 1]) {
-            val spelling = spellings.substring(spellingOffsets[e], spellingOffsets[e + 1])
-            val score = ln(entryFrequencies[e] + 1.0) - DISTANCE_PENALTY * SoundKey.distance(normalized, spelling)
-            val word = entryWords[e]
-            if (score > (best[word] ?: Double.NEGATIVE_INFINITY)) best[word] = score
+        SoundKey.readings(typed).forEachIndexed { i, reading ->
+            val key = search(keys, keyOffsets, SoundKey.looseKey(reading))
+            if (key < 0) return@forEachIndexed
+            val penalty = if (i == 0) 0.0 else READING_PENALTY
+            for (e in keyEntries[key] until keyEntries[key + 1]) {
+                val spelling = spellings.substring(spellingOffsets[e], spellingOffsets[e + 1])
+                val score = ln(entryFrequencies[e] + 1.0) - DISTANCE_PENALTY * SoundKey.distance(reading, spelling) - penalty
+                val word = entryWords[e]
+                if (score > (best[word] ?: Double.NEGATIVE_INFINITY)) best[word] = score
+            }
         }
         return best.entries.sortedByDescending { it.value }.take(limit).map { Match(word(it.key), it.value) }
     }
@@ -87,6 +89,8 @@ class WordIndex private constructor(
 
     companion object {
         const val DISTANCE_PENALTY = 2.0
+        /** For a word found by another of [SoundKey.readings] than the usual one. */
+        private const val READING_PENALTY = 0.5
         private const val MAX_COMPLETION_KEYS = 400
 
         /** [build] from the whole file's text (for Swift, which can't make a Kotlin Sequence). */

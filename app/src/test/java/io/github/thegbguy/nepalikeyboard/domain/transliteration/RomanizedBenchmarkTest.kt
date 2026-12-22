@@ -15,8 +15,8 @@ class RomanizedBenchmarkTest {
 
     private class Row(val typed: String, val expected: Set<String>, val category: String)
 
-    private val rows: List<Row> =
-        File("src/test/resources/romanized_corpus.tsv").readLines()
+    private fun rows(file: String): List<Row> =
+        File("src/test/resources/$file").readLines()
             .filter { it.isNotBlank() && !it.startsWith("#") }
             .map { line ->
                 val (typed, expected, category) = line.split('\t')
@@ -36,7 +36,15 @@ class RomanizedBenchmarkTest {
     }
 
     @Test
-    fun `accuracy on the typing corpus`() {
+    fun `accuracy on the typing corpus`() =
+        measure("BENCH", rows("romanized_corpus.tsv"), TOP1_FLOOR, TOP3_FLOOR, showMisses = true)
+
+    /** Words nothing is tuned against. Prints no misses, so they stay that way. */
+    @Test
+    fun `accuracy on held-out words`() =
+        measure("HELDOUT", rows("romanized_heldout.tsv"), HELDOUT_TOP1_FLOOR, HELDOUT_TOP3_FLOOR, showMisses = false)
+
+    private fun measure(label: String, rows: List<Row>, top1Floor: Int, top3Floor: Int, showMisses: Boolean) {
         var top1 = 0
         var top3 = 0
         val byCategory = linkedMapOf<String, IntArray>() // rows, top1, top3
@@ -57,23 +65,21 @@ class RomanizedBenchmarkTest {
             }
         }
         fun pct(n: Int, of: Int) = "%.1f%%".format(100.0 * n / of)
-        println("BENCH total ${rows.size}: top-1 ${pct(top1, rows.size)}, top-3 ${pct(top3, rows.size)}")
+        println("$label total ${rows.size}: top-1 ${pct(top1, rows.size)}, top-3 ${pct(top3, rows.size)}")
         byCategory.forEach { (category, c) ->
-            println("BENCH $category ${c[0]}: top-1 ${pct(c[1], c[0])}, top-3 ${pct(c[2], c[0])}")
+            println("$label $category ${c[0]}: top-1 ${pct(c[1], c[0])}, top-3 ${pct(c[2], c[0])}")
         }
-        misses.forEach(::println)
+        if (showMisses) misses.forEach(::println)
 
-        assertTrue("top-1 fell to ${pct(top1, rows.size)}", top1 * 100 >= TOP1_FLOOR * rows.size)
-        assertTrue("top-3 fell to ${pct(top3, rows.size)}", top3 * 100 >= TOP3_FLOOR * rows.size)
+        assertTrue("top-1 fell to ${pct(top1, rows.size)}", top1 * 100 >= top1Floor * rows.size)
+        assertTrue("top-3 fell to ${pct(top3, rows.size)}", top3 * 100 >= top3Floor * rows.size)
     }
 
     private companion object {
-        /**
-         * Percent floors; set from the last measured run. Top-3 is 94: the exact spelling now
-         * always takes one of the first two places, which pushed स्याउ (syau) to 4th; the strip
-         * shows up to 6.
-         */
-        const val TOP1_FLOOR = 91
-        const val TOP3_FLOOR = 94
+        /** Percent floors; set from the last measured run. */
+        const val TOP1_FLOOR = 99
+        const val TOP3_FLOOR = 99
+        const val HELDOUT_TOP1_FLOOR = 94
+        const val HELDOUT_TOP3_FLOOR = 97
     }
 }

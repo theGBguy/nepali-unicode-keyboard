@@ -75,4 +75,18 @@ class WordIndexTest {
         assertEquals(emptyList(), empty.completions("nepal"))
         assertNull(empty.frequency("नेपाल"))
     }
+
+    @Test
+    fun `x is read as both chh and ksh`() {
+        val words = WordIndex.build(sequenceOf("गर्छ\t100", "लक्ष्मी\t100"))
+        assertEquals("गर्छ", words.lookup("garxa").first().word)
+        assertEquals("लक्ष्मी", words.lookup("laxmi").first().word)
+    }
+
+    @Test
+    fun `a y that only joins two vowels is optional`() {
+        val words = WordIndex.build(sequenceOf("भए\t100", "खाएर\t100"))
+        assertEquals("भए", words.lookup("bhaye").first().word)
+        assertEquals("खाएर", words.lookup("khayera").first().word)
+    }
 }
