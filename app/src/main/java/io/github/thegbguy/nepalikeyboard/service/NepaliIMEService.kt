@@ -249,6 +249,13 @@ class NepaliIMEService : InputMethodService(),
         keyboard.clipboardSource?.observe(null)
         speechRecognitionManager?.destroy()
         speechRecognitionManager = null
+        MicPermissionActivity.onResult = null
         super.onDestroy()
+        // The process outlives the service when the user switches to another keyboard. Let go of
+        // everything that points at this one, or its whole view tree stays in memory until they
+        // switch back. After super, which still finishes the current field through the controller.
+        keyboardView?.disposeComposition()
+        keyboardView = null
+        store.clear()
     }
 }
