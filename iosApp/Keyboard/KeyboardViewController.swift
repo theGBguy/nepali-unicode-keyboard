@@ -8,24 +8,13 @@ final class KeyboardViewController: UIInputViewController {
     private let model = KeyboardModel()
     private var heightConstraint: NSLayoutConstraint?
     private var heightWatch: AnyCancellable?
+    /** The SwiftUI keyboard, only while on screen; see [removeKeyboard]. */
+    private var host: UIHostingController<KeyboardRootView>?
 
     override func viewDidLoad() {
         super.viewDidLoad()
         model.attach(to: self)
         WordListLoader.loadIfNeeded()
-
-        let host = UIHostingController(rootView: KeyboardRootView(model: model))
-        host.view.backgroundColor = .clear
-        host.view.translatesAutoresizingMaskIntoConstraints = false
-        addChild(host)
-        view.addSubview(host.view)
-        NSLayoutConstraint.activate([
-            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            host.view.topAnchor.constraint(equalTo: view.topAnchor),
-            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        ])
-        host.didMove(toParent: self)
 
         // The keyboard is as tall as its layout (traditional Nepali has a row more than English)
         let height = view.heightAnchor.constraint(equalToConstant: KeyboardMetrics.height(of: model.state))
@@ -43,8 +32,39 @@ final class KeyboardViewController: UIInputViewController {
             }
     }
 
+    private func showKeyboard() {
+        guard host == nil else { return }
+        let host = UIHostingController(rootView: KeyboardRootView(model: model))
+        host.view.backgroundColor = .clear
+        host.view.translatesAutoresizingMaskIntoConstraints = false
+        addChild(host)
+        view.addSubview(host.view)
+        NSLayoutConstraint.activate([
+            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            host.view.topAnchor.constraint(equalTo: view.topAnchor),
+            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+        host.didMove(toParent: self)
+        self.host = host
+    }
+
+    /**
+     * iOS makes a new controller each time the keyboard opens but keeps the process. A hosting
+     * controller left in place outlives its parent with all its views (about 3 MB per open), until
+     * iOS kills the extension for its memory and shows Apple's keyboard instead.
+     */
+    private func removeKeyboard() {
+        guard let host else { return }
+        host.willMove(toParent: nil)
+        host.view.removeFromSuperview()
+        host.removeFromParent()
+        self.host = nil
+    }
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        showKeyboard()
         model.needsInputModeSwitchKey = needsInputModeSwitchKey
         model.inputStarted()
     }
@@ -52,6 +72,11 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         model.inputFinished()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        removeKeyboard()
     }
 
     override func viewWillLayoutSubviews() {

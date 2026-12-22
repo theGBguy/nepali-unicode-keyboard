@@ -196,6 +196,16 @@ class KeyboardControllerTest {
     }
 
     @Test
+    fun `fields that only take ASCII open in English and keep the Nepali choice`() {
+        keyboard.onKeyClick(globe)
+        assertEquals(LanguageMode.TRANSLITERATION, language())
+        keyboard.onInputStarted(FieldInfo(asciiOnly = true))
+        assertEquals(LanguageMode.ENGLISH, language())
+        keyboard.onInputStarted(FieldInfo())
+        assertEquals(LanguageMode.TRANSLITERATION, language())
+    }
+
+    @Test
     fun `password fields open in English`() {
         keyboard.prefs.typeNepali = true
         keyboard.onInputStarted(FieldInfo(kind = FieldKind.PASSWORD, isPrivate = true, noLearning = true))
