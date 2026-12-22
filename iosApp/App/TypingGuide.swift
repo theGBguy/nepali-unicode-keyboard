@@ -29,14 +29,14 @@ enum TypingGuide {
         ]),
         Section(title: "Consonants", entries: [
             Entry("ka", nepali: "क"), Entry("kha", nepali: "ख"), Entry("ga", nepali: "ग"), Entry("gha", nepali: "घ"),
-            Entry("nga", nepali: "ङ"), Entry("cha", nepali: "च"), Entry("chha", nepali: "छ"), Entry("ja", nepali: "ज"),
+            Entry("nga", nepali: "ङ"), Entry("cha", nepali: "च"), Entry("chha", "xa", nepali: "छ"), Entry("ja", nepali: "ज"),
             Entry("jha", nepali: "झ"), Entry("yna", nepali: "ञ"), Entry("Ta", nepali: "ट"), Entry("Tha", nepali: "ठ"),
             Entry("Da", nepali: "ड"), Entry("Dha", nepali: "ढ"), Entry("Na", nepali: "ण"), Entry("ta", nepali: "त"),
             Entry("tha", nepali: "थ"), Entry("da", nepali: "द"), Entry("dha", nepali: "ध"), Entry("na", nepali: "न"),
             Entry("pa", nepali: "प"), Entry("pha", "fa", nepali: "फ"), Entry("ba", nepali: "ब"), Entry("bha", nepali: "भ"),
             Entry("ma", nepali: "म"), Entry("ya", nepali: "य"), Entry("ra", nepali: "र"), Entry("la", nepali: "ल"),
             Entry("wa", "va", nepali: "व"), Entry("sha", "Sa", nepali: "श"), Entry("Sha", nepali: "ष"), Entry("sa", nepali: "स"),
-            Entry("ha", nepali: "ह"), Entry("ksha", "xa", nepali: "क्ष"), Entry("tra", nepali: "त्र"), Entry("gya", nepali: "ज्ञ"),
+            Entry("ha", nepali: "ह"), Entry("ksha", nepali: "क्ष"), Entry("tra", nepali: "त्र"), Entry("gya", nepali: "ज्ञ"),
         ]),
         Section(title: "Vowel signs and joined letters", entries: [
             Entry("kaa", nepali: "का"), Entry("ki", nepali: "कि"), Entry("kii", nepali: "की"), Entry("ku", nepali: "कु"),
@@ -51,7 +51,7 @@ enum TypingGuide {
 
     static let compact: [Entry] = [
         Entry("aa", "A", nepali: "आ"), Entry("ii", "ee", "I", nepali: "ई"), Entry("uu", "oo", "U", nepali: "ऊ"),
-        Entry("chha", nepali: "छ"), Entry("Ta", nepali: "ट"), Entry("Na", nepali: "ण"),
+        Entry("chha", "xa", nepali: "छ"), Entry("Ta", nepali: "ट"), Entry("Na", nepali: "ण"),
         Entry("sha", "Sa", nepali: "श"), Entry("Sha", nepali: "ष"), Entry("kaM", nepali: "कं"),
         Entry("ka~", "ka^", nepali: "कँ"),
     ]

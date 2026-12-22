@@ -74,6 +74,8 @@ object SoundKey {
 
     // Compiled once: these run for every word while the word list loads and on every key press
     private val loneC = Regex("c(?!h)")
+    // Also the three of हजुरआमा: the inherent one, then आ
+    private val longA = Regex("a{2,}")
     private val accentMarks = Regex("[~^]")
     private val mBeforeConsonant = Regex("m(?=[^aeiou])")
 
@@ -82,10 +84,24 @@ object SoundKey {
         var s = roman.lowercase()
         s = s.replace("ee", "ii").replace("oo", "uu")
             .replace("w", "v").replace("f", "ph").replace("q", "k").replace("z", "j")
-            .replace("x", "ksh")
+            .replace("x", "chh")
         // A lone "c" (not "ch") is ch
         s = loneC.replace(s, "ch")
         return s
+    }
+
+    private val glideY = Regex("(?<=[aeiou])y(?=e)")
+
+    /**
+     * The [normalize]d readings of typed text, the usual one first:
+     * - `x` is छ in chat spelling (`garxa` गर्छ), but क्ष in some words (`laxmi` लक्ष्मी);
+     * - a `y` between vowels may only join them (`bhaye` भए, `khayera` खाएर).
+     */
+    fun readings(typed: String): Set<String> {
+        val readings = linkedSetOf(normalize(typed))
+        if (typed.contains('x', ignoreCase = true)) readings += normalize(typed.lowercase().replace("x", "ksh"))
+        readings.toList().forEach { readings += glideY.replace(it, "") }
+        return readings
     }
 
     /** Coarse lookup key, see the class comment. Input must be [normalize]d. */
@@ -95,7 +111,7 @@ object SoundKey {
             .replace("chh", "C").replace("ch", "C").replace("kh", "K").replace("gh", "G")
             .replace("jh", "J").replace("th", "T").replace("dh", "D").replace("ph", "P")
             .replace("bh", "B").replace("sh", "s").replace("v", "b")
-            .replace("aa", "a").replace("ii", "i").replace("uu", "u")
+            .replace(longA, "a").replace("ii", "i").replace("uu", "u")
             .replace(accentMarks, "")
         // Drop the "a" after a consonant: whether it's written, long or inherent varies by typist
         val out = StringBuilder()

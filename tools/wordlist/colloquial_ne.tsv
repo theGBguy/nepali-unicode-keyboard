@@ -233,3 +233,89 @@
 भिडियो	20000	video
 सरी	20000	sorry
 ओके	20000	ok,okay
+
+# Common words that lost to a rarer or longer one
+गरे	60000
+गाई	2000
+चरा	4500
+स्याउ	2000
+सीता	5000
+गीता	2000
+थापा	5908	thapaa
+पाटन	641	patan
+धरान	600	dharan
+मित्र	5000
+लिम्बु	2000
+सँग	60000
+मिल्छ	20000
+सम्झना	5000
+सक्यो	20000
+पुग्यो	20000
+
+# Verbs with their own past stem
+जानुस्	20000
+जानुहोस्	20000
+जान्छौ	2000
+जान्छन्	2000
+जाँदै	2000
+जाँदैन	2000
+गए	20000
+गएको	20000
+गएन	2000
+आउनुस्	20000
+
+# Places whose usual Roman spelling isn't the written sound
+वीरगञ्ज	2000	birgunj,birganj
+नेपालगञ्ज	2000	nepalgunj,nepalganj
+पौडेल	2000	poudel,paudel,poudyal
+
+# More loanwords
+कम्प्युटर	20000	computer
+ल्यापटप	2000	laptop
+फेसबुक	20000	facebook,fb
+युट्युब	20000	youtube
+ह्वाट्सएप	2000	whatsapp
+इन्स्टाग्राम	2000	instagram,insta
+गुगल	2000	google
+टिकटक	2000	tiktok
+भाइबर	2000	viber
+इमेल	2000	email
+अनलाइन	2000	online
+पासवर्ड	2000	password
+फोटो	20000	photo
+क्यामेरा	2000	camera
+चार्जर	2000	charger
+टिभी	2000	tv
+रेडियो	2000	radio
+बस	20000	bus
+ट्याक्सी	2000	taxi
+बाइक	2000	bike
+कार	500	car
+ट्रक	300	truck
+टिकट	2000	ticket
+एयरपोर्ट	2000	airport
+होटल	2000	hotel
+रेस्टुरेन्ट	2000	restaurant
+कफी	2000	coffee
+केक	2000	cake
+पिज्जा	2000	pizza
+चाउमिन	2000	chowmein,chowmin
+डाक्टर	20000	doctor
+नर्स	2000	nurse
+हस्पिटल	2000	hospital
+पुलिस	2000	police
+बैंक	20000	bank
+क्लास	2000	class
+टिचर	2000	teacher
+होमवर्क	2000	homework
+टेबल	2000	table
+गेम	2000	game
+क्रिकेट	2000	cricket
+फुटबल	2000	football
+टिम	2000	team
+पार्टी	2000	party
+ग्यास	2000	gas
+साइज	2000	size
+टाइम	2000	time
+प्लिज	2000	please
+थ्यांक्यु	2000	thankyou

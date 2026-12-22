@@ -55,6 +55,12 @@ class NepaliTransliterationEngine(
             romanizedText.any { it.isUpperCase() } -> listOf(converted, half)
             else -> listOf(half, converted)
         }
+        // x is छ, but some use it for क्ष: offer that next (xa → छ, क्ष)
+        val ksha = if (romanizedText.contains('x', ignoreCase = true)) {
+            listOf(RomanizedConverter.convert(romanizedText.replace("x", "ksh", ignoreCase = true)))
+        } else {
+            emptyList()
+        }
         val syllable = half != null || special != null || RomanizedConverter.isSyllable(romanizedText)
         val words = index() ?: return candidates(romanizedText, literal, emptyList())
 
@@ -73,7 +79,7 @@ class NepaliTransliterationEngine(
         // A word: the likely word first, and the exact spelling never lower than second, so it
         // can't drop out of the strip (shra → श्र, Sha → ष, ramro → राम्रो then रम्रो).
         val exact = when {
-            syllable -> literal + ranked
+            syllable -> literal + ksha + ranked
             ranked.indexOf(converted) <= 1 -> ranked
             else -> (ranked - converted).let { it.take(1) + converted + it.drop(1) }
         }

@@ -9,6 +9,8 @@
    Nepali Wikipedia (CC BY-SA 4.0)." This line must appear in the app's About/Licences screen.
 2. **`colloquial_ne.tsv`**: everyday and chat words written for this project, with boosted
    frequencies so they win over formal Wikipedia vocabulary.
+3. **`verbs_ne.tsv`**: verb stems written for this project. The script adds their common forms
+   (पढ्यो, भेट्छु, खानुस्), which Wikipedia mostly lacks.
 
 Not used: the Leipzig Corpora Collection (its terms are CC BY-NC, which rules out an app that
 may show ads).
@@ -19,6 +21,9 @@ Rebuild after editing `colloquial_ne.tsv`:
 curl -L -o /tmp/newiki.xml.bz2 https://dumps.wikimedia.org/newiki/latest/newiki-latest-pages-articles.xml.bz2
 python3 tools/wordlist/build_wordlist.py /tmp/newiki.xml.bz2
 ```
+
+Without the dump, `python3 tools/wordlist/build_wordlist.py` keeps the current list and merges in
+the project's own files. That can add or raise words, but not remove or lower them.
 
 Then run the unit tests (`NepaliWordEngineTest` checks real words against the list).
 
