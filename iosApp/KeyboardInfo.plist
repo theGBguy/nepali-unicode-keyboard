@@ -6,8 +6,10 @@
 	<dict>
 		<key>NSExtensionAttributes</key>
 		<dict>
+			<!-- The keyboard types English too. With this off, iOS puts Apple's keyboard in every
+			     field that asks for ASCII (usernames, codes) -->
 			<key>IsASCIICapable</key>
-			<false/>
+			<true/>
 			<key>PrefersRightToLeft</key>
 			<false/>
 			<key>PrimaryLanguage</key>

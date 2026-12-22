@@ -119,7 +119,8 @@ final class NepaliInputController: IMKInputController {
     /** A plain text field: macOS doesn't tell an input method more (it's off in password fields). */
     private static let field = FieldInfo(
         kind: .text, isPrivate: false, noLearning: false, enterAction: .newline,
-        imeActionId: FieldInfo.companion.IME_ACTION_NONE, actionLabel: nil, sendsKeyEvents: false, capsMode: .none
+        imeActionId: FieldInfo.companion.IME_ACTION_NONE, actionLabel: nil, sendsKeyEvents: false, capsMode: .none,
+        asciiOnly: false
     )
 
     private func currentMode(_ client: IMKTextInput) -> String? {

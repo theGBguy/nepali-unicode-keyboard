@@ -15,6 +15,7 @@ extension FieldInfo {
         case .phonePad, .namePhonePad: kind = .phone
         default: kind = .text
         }
+        let asciiOnly = traits.keyboardType == .asciiCapable || traits.keyboardType == .asciiCapableNumberPad
         let isPrivate = traits.isSecureTextEntry ?? false
         // UIKit's default is sentences; only plain text fields capitalise (not email, URL or numbers)
         let caps: CapsMode
@@ -41,7 +42,8 @@ extension FieldInfo {
             imeActionId: FieldInfo.companion.IME_ACTION_NONE,
             actionLabel: nil,
             sendsKeyEvents: false,
-            capsMode: caps
+            capsMode: caps,
+            asciiOnly: asciiOnly
         )
     }
 }

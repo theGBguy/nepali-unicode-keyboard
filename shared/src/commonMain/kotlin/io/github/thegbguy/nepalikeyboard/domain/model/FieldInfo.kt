@@ -20,6 +20,8 @@ enum class EnterAction { NEWLINE, DONE, GO, SEARCH, SEND, NEXT, PREVIOUS, CUSTOM
  * @property sendsKeyEvents The field has no editor behind it (TYPE_NULL, e.g. a terminal), so
  *   Enter must be sent as a key event instead of committed text.
  * @property capsMode Where English letters start as capitals; see [CapsMode].
+ * @property asciiOnly The field takes plain English letters and digits (iOS `.asciiCapable`), e.g.
+ *   a username or a code.
  */
 data class FieldInfo(
     val kind: FieldKind = FieldKind.TEXT,
@@ -29,7 +31,8 @@ data class FieldInfo(
     val imeActionId: Int = IME_ACTION_NONE,
     val actionLabel: String? = null,
     val sendsKeyEvents: Boolean = false,
-    val capsMode: CapsMode = CapsMode.NONE
+    val capsMode: CapsMode = CapsMode.NONE,
+    val asciiOnly: Boolean = false
 ) {
     /** Romanized typing and its suggestions are allowed here. */
     val allowsTransliteration: Boolean get() = !isPrivate
@@ -42,7 +45,7 @@ data class FieldInfo(
 
     /** Fields where Latin text is expected: open in English instead of the user's Nepali mode. */
     val prefersEnglish: Boolean
-        get() = kind == FieldKind.PASSWORD || kind == FieldKind.EMAIL || kind == FieldKind.URI
+        get() = asciiOnly || kind == FieldKind.PASSWORD || kind == FieldKind.EMAIL || kind == FieldKind.URI
 
     /** Fields that open on the numbers layout. */
     val prefersNumbers: Boolean get() = kind == FieldKind.NUMBER || kind == FieldKind.PHONE
