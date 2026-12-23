@@ -17,6 +17,8 @@ struct TypingSettings: View {
     @AppStorage(SharedSettings.Key.keyHeight, store: SharedSettings.group)
     private var keyHeight = KeySize.normal.rawValue
     @State private var adjustHeight = false
+    @AppStorage(SharedSettings.Key.longPress, store: SharedSettings.group)
+    private var longPress = SharedSettings.defaultLongPress
     @AppStorage(SharedSettings.Key.letterSize, store: SharedSettings.group)
     private var letterSize: LetterSizeChoice = .normal
     @AppStorage(SharedSettings.Key.theme, store: SharedSettings.group)
@@ -77,6 +79,8 @@ struct TypingSettings: View {
                 handwritingRow
                 RowDivider()
                 clipboard
+                RowDivider(inset: 16)
+                longPressDelay
             }
             // Like Android: how the keyboard looks, right above the try-it field
             SettingsGroup("Look") {
@@ -156,6 +160,30 @@ struct TypingSettings: View {
             } message: {
                 Text("This removes every saved item, including pinned ones.")
             }
+    }
+
+    /** How long to hold a key for its corner character. */
+    private var longPressDelay: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Long-press delay")
+                Spacer()
+                Text("\(longPress) ms").foregroundStyle(.secondary).monospacedDigit()
+            }
+            .accessibilityHidden(true)
+            Slider(value: Binding(get: { Double(longPress) }, set: { longPress = Int($0) }), in: 200...800, step: 50) {
+                Text("Long-press delay")
+            } minimumValueLabel: {
+                Text("Shorter").font(.footnote).foregroundStyle(.secondary)
+            } maximumValueLabel: {
+                Text("Longer").font(.footnote).foregroundStyle(.secondary)
+            } onEditingChanged: { editing in
+                if !editing { onChange() }
+            }
+            .tint(Color.crimson)
+            .accessibilityValue(Text("\(longPress) ms"))
+        }
+        .padding(16)
     }
 
     /**

@@ -1,6 +1,7 @@
 package io.github.thegbguy.nepalikeyboard.ui.settings
 
 import androidx.compose.material3.LinearProgressIndicator
+import android.view.ViewConfiguration
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -37,12 +38,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
@@ -54,6 +59,9 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
@@ -70,6 +78,7 @@ import io.github.thegbguy.nepalikeyboard.ui.setup.ChoiceOption
 import io.github.thegbguy.nepalikeyboard.ui.setup.KeyboardStatus
 import io.github.thegbguy.nepalikeyboard.ui.setup.SegmentedChoice
 import io.github.thegbguy.nepalikeyboard.ui.setup.StyleChoice
+import kotlin.math.roundToInt
 
 private val ScreenPadding = 20.dp
 private val CardShape = RoundedCornerShape(20.dp)
@@ -104,6 +113,7 @@ fun SettingsScreen(
     onKeyBordersChange: (Boolean) -> Unit,
     onVibrateChange: (Boolean) -> Unit,
     onSoundChange: (Boolean) -> Unit,
+    onLongPressChange: (Int) -> Unit,
     smartSuggestions: Boolean,
     onSmartSuggestionsChange: (Boolean) -> Unit,
     autoCapitalise: Boolean,
@@ -180,6 +190,8 @@ fun SettingsScreen(
                 SwitchRow(R.drawable.ic_ui_content_paste, stringResource(R.string.settings_clipboard), clipboardHistory, onChange = onClipboardHistoryChange)
                 RowDivider()
                 LinkRow(R.drawable.ic_ui_delete, stringResource(R.string.settings_clipboard_clear), null) { confirmClearClipboard = true }
+                RowDivider(inset = 16.dp)
+                LongPressDelay(feel.longPressMs, onLongPressChange)
             }
             if (confirmHandwriting) {
                 AlertDialog(
@@ -416,6 +428,33 @@ private fun LinkRow(
         }
         if (onClick != null) {
             Icon(painterResource(R.drawable.ic_ui_chevron_right), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** How long to hold a key for its corner character. Shows the phone's own delay until it's moved. */
+@Composable
+private fun LongPressDelay(ms: Int, onChange: (Int) -> Unit) {
+    val current = if (ms > 0) ms else ViewConfiguration.getLongPressTimeout()
+    var shown by remember(current) { mutableFloatStateOf(current.toFloat()) }
+    val title = stringResource(R.string.settings_long_press)
+    val value = stringResource(R.string.settings_long_press_ms, shown.roundToInt())
+    Column(Modifier.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Slider(
+            value = shown,
+            onValueChange = { shown = (it / 50).roundToInt() * 50f },
+            onValueChangeFinished = { onChange(shown.roundToInt()) },
+            valueRange = 200f..800f,
+            colors = SliderDefaults.colors(inactiveTrackColor = MaterialTheme.colorScheme.outline),
+            modifier = Modifier.semantics { contentDescription = title; stateDescription = value }
+        )
+        Row {
+            Text(stringResource(R.string.settings_long_press_shorter), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.settings_long_press_longer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -52,7 +52,9 @@ data class KeyFeel(
     val keyBorders: Boolean = true,
     /** Key height in landscape; 0 until it's set, which uses [height]. */
     val landscapeHeight: Int = 0,
-    val letterSize: LetterSize = LetterSize.NORMAL
+    val letterSize: LetterSize = LetterSize.NORMAL,
+    /** How long a key is held for its corner character, in ms; 0 until it's set, for the platform's own time. */
+    val longPressMs: Int = 0
 ) {
     /**
      * Font size for a letter normally drawn at [size] on a key [keyHeight] tall. Large letters stay
@@ -84,6 +86,7 @@ interface KeyboardPrefs {
     var keyHeight: Int
     var keyHeightLandscape: Int
     var letterSize: LetterSize
+    var longPressMs: Int
     var vibrate: Boolean
     var sound: Boolean
     var theme: KeyboardTheme
@@ -104,7 +107,7 @@ interface KeyboardPrefs {
     /** The user agreed to handwriting (Google model download and ML Kit diagnostics). */
     var handwriting: Boolean
 
-    val feel: KeyFeel get() = KeyFeel(keyHeight, vibrate, sound, theme, keyBorders, keyHeightLandscape, letterSize)
+    val feel: KeyFeel get() = KeyFeel(keyHeight, vibrate, sound, theme, keyBorders, keyHeightLandscape, letterSize, longPressMs)
 }
 
 /** Used by tests and until the IME service supplies the stored settings. */
@@ -123,5 +126,6 @@ class InMemoryKeyboardPrefs(
     override var theme: KeyboardTheme = KeyboardTheme.SYSTEM,
     override var keyBorders: Boolean = true,
     override var keyHeightLandscape: Int = 0,
-    override var letterSize: LetterSize = LetterSize.NORMAL
+    override var letterSize: LetterSize = LetterSize.NORMAL,
+    override var longPressMs: Int = 0
 ) : KeyboardPrefs

@@ -41,6 +41,7 @@ final class MacKeyboardPrefs: NSObject, KeyboardPrefs {
     var keyHeight = KeyHeight.shared.NORMAL
     var keyHeightLandscape: Int32 = 0
     var letterSize: LetterSize = .normal
+    var longPressMs: Int32 = 0
     var vibrate = false
     var sound = false
     var theme: KeyboardTheme = .system
@@ -51,6 +52,7 @@ final class MacKeyboardPrefs: NSObject, KeyboardPrefs {
 
     var feel: KeyFeel {
         KeyFeel(height: keyHeight, vibrate: vibrate, sound: sound, theme: theme, keyBorders: keyBorders,
-                landscapeHeight: keyHeightLandscape, letterSize: letterSize)
+                landscapeHeight: keyHeightLandscape, letterSize: letterSize,
+                longPressMs: longPressMs)
     }
 }

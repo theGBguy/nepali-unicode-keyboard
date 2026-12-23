@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld ms": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ms"
+          }
+        }
+      }
+    },
     "Added": {
       "localizations": {
         "ne": {
@@ -474,6 +484,26 @@
         }
       }
     },
+    "Long-press delay": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "थिचिराख्ने समय"
+          }
+        }
+      }
+    },
+    "Longer": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लामो"
+          }
+        }
+      }
+    },
     "Look": {
       "localizations": {
         "ne": {
@@ -836,6 +866,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "होचो"
+          }
+        }
+      }
+    },
+    "Shorter": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "छोटो"
           }
         }
       }

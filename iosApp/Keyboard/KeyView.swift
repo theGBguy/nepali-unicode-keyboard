@@ -137,8 +137,6 @@ struct KeyView: View {
     @State private var longPressed = false
     @State private var press: KeyRollover.Press?
 
-    private static let longPressDelay: UInt64 = 400_000_000
-
     var body: some View {
         let visual = keyVisual(key, state: state, colors: colors)
         let isBackspace = key.primary == "⌫"
@@ -190,7 +188,7 @@ struct KeyView: View {
                         if isBackspace { model.tap(key) }
                         if isBackspace || isLanguageKey || isShiftKey || alternate != nil {
                             longPressTask = Task { @MainActor in
-                                try? await Task.sleep(nanoseconds: Self.longPressDelay)
+                                try? await Task.sleep(nanoseconds: UInt64(state.feel.longPressMs) * 1_000_000)
                                 guard !Task.isCancelled, pressed else { return }
                                 // Another key was touched first, so this one has typed already
                                 if press?.finish() == false { return }

@@ -125,6 +125,7 @@ class MainActivity : ComponentActivity() {
                         onKeyBordersChange = { keyboardPrefs.keyBorders = it; feel = keyboardPrefs.feel },
                         onVibrateChange = { keyboardPrefs.vibrate = it; feel = keyboardPrefs.feel },
                         onSoundChange = { keyboardPrefs.sound = it; feel = keyboardPrefs.feel },
+                        onLongPressChange = { keyboardPrefs.longPressMs = it; feel = keyboardPrefs.feel },
                         smartSuggestions = smartSuggestions,
                         onSmartSuggestionsChange = { keyboardPrefs.smartSuggestions = it; smartSuggestions = it },
                         autoCapitalise = autoCapitalise,

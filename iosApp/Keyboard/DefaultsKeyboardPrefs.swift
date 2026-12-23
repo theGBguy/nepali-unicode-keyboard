@@ -73,6 +73,11 @@ final class DefaultsKeyboardPrefs: NSObject, KeyboardPrefs {
         set { if canWriteGroup() { group.set(newValue.name, forKey: SharedSettings.Key.letterSize) } }
     }
 
+    var longPressMs: Int32 {
+        get { Int32(group.object(forKey: SharedSettings.Key.longPress) as? Int ?? SharedSettings.defaultLongPress) }
+        set { if canWriteGroup() { group.set(Int(newValue), forKey: SharedSettings.Key.longPress) } }
+    }
+
     /** Set in the app; follows light/dark mode by default. */
     var theme: KeyboardTheme {
         get { KeyboardTheme.companion.fromName(name: group.string(forKey: SharedSettings.Key.theme)) }
@@ -138,6 +143,7 @@ final class DefaultsKeyboardPrefs: NSObject, KeyboardPrefs {
 
     var feel: KeyFeel {
         KeyFeel(height: keyHeight, vibrate: vibrate, sound: sound, theme: theme, keyBorders: keyBorders,
-                landscapeHeight: keyHeightLandscape, letterSize: letterSize)
+                landscapeHeight: keyHeightLandscape, letterSize: letterSize,
+                longPressMs: longPressMs)
     }
 }

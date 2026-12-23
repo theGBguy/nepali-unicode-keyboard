@@ -121,6 +121,10 @@
     <string name="settings_height_short">Short</string>
     <string name="settings_height_normal">Normal</string>
     <string name="settings_height_tall">Tall</string>
+    <string name="settings_long_press">Long-press delay</string>
+    <string name="settings_long_press_ms">%1$d ms</string>
+    <string name="settings_long_press_shorter">Shorter</string>
+    <string name="settings_long_press_longer">Longer</string>
     <string name="settings_letter_size">Letter size</string>
     <string name="settings_letters_large">Large</string>
     <string name="settings_letters_largest">Largest</string>

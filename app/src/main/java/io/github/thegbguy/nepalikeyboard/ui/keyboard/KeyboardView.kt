@@ -713,7 +713,7 @@ private fun Key(
                     try {
                         if (repeating) tap()
                         val up = try {
-                            withTimeout(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation() }
+                            withTimeout(currentFeel.longPressMs.takeIf { it > 0 }?.toLong() ?: viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation() }
                         } catch (_: PointerEventTimeoutCancellationException) {
                             if (repeating) {
                                 repeatStart?.invoke()

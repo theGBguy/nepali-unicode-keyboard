@@ -22,6 +22,7 @@ enum SharedSettings {
         static let keyHeight = "key_height"
         static let keyHeightLandscape = "key_height_landscape"
         static let letterSize = "letter_size"
+        static let longPress = "long_press_ms"
         static let theme = "theme"
         static let keyBorders = "key_borders"
         static let smartSuggestions = "smart_suggestions"
@@ -60,6 +61,8 @@ enum SharedSettings {
      */
     static let defaultSound = true
     static let defaultVibrate = false
+    /** How long a key is held for its corner character, in ms. */
+    static let defaultLongPress = 400
 }
 
 /** How Nepali is typed; stored as Android's values. */
