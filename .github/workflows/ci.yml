@@ -36,6 +36,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       android: ${{ steps.filter.outputs.android }}
+      shared: ${{ steps.filter.outputs.shared }}
       ios: ${{ steps.filter.outputs.ios }}
     steps:
       - uses: actions/checkout@v7
@@ -48,6 +49,7 @@ jobs:
         run: |
           if [ "$EVENT" != pull_request ] || ! files=$(git diff --name-only HEAD^1 HEAD); then
             echo "android=true" >> "$GITHUB_OUTPUT"
+            echo "shared=true" >> "$GITHUB_OUTPUT"
             echo "ios=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -55,8 +57,10 @@ jobs:
           build='^(gradle/|gradlew|gradle\.properties|[^/]*\.gradle\.kts|\.github/workflows/ci\.yml)'
           has() { grep -qE "$1" <<< "$files" && echo true || echo false; }
           echo "android=$(has "$build|^(app|shared)/")" >> "$GITHUB_OUTPUT"
-          # The iOS app bundles the word list and emoji from the Android assets
-          echo "ios=$(has "$build|^(shared|iosApp|macosApp|app/src/main/assets)/")" >> "$GITHUB_OUTPUT"
+          echo "shared=$(has "$build|^shared/")" >> "$GITHUB_OUTPUT"
+          # The iOS app bundles the word list and emoji from the Android assets, and its job checks
+          # the theme colours that tools/themes generates
+          echo "ios=$(has "$build|^(shared|iosApp|macosApp|app/src/main/assets|tools/themes)/")" >> "$GITHUB_OUTPUT"
 
   test:
     name: Unit tests and debug build
@@ -76,19 +80,24 @@ jobs:
           # Lets setup-gradle save and restore the configuration cache, which it encrypts
           # because it can hold secrets. Without the secret (forks) it's simply not cached.
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-      - run: ./gradlew :app:testDebugUnitTest :shared:testAndroidHostTest :app:assembleDebug
+      # The release build is unsigned here. It's for R8, which can fail on code that debug builds
+      # accept (e.g. a library's missing class).
+      - run: >
+          ./gradlew :app:testDebugUnitTest :shared:testAndroidHostTest :app:assembleDebug
+          :app:lintDebug :app:assembleRelease
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: test-reports
           path: |
             app/build/reports/tests/
+            app/build/reports/lint-results-debug.html
             shared/build/reports/tests/
 
   ios-test:
     name: Shared code on the iOS simulator
     needs: changes
-    if: always() && (needs.changes.result != 'success' || needs.changes.outputs.ios == 'true')
+    if: always() && (needs.changes.result != 'success' || needs.changes.outputs.shared == 'true')
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -163,11 +172,15 @@ jobs:
           xcodebuild -project iosApp/NepaliKeyboard.xcodeproj -scheme NepaliKeyboard
           -destination 'generic/platform=iOS Simulator' -clonedSourcePackagesDirPath SourcePackages
           -skipPackageUpdates CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS=arm64 build
+      # The installer ships Intel too. Pull requests build Apple silicon only, to stay quick; the
+      # weekly run and main build both.
       - name: Build the Mac input method
+        env:
+          MAC_ARCHS: ${{ github.event_name == 'pull_request' && 'arm64' || 'arm64 x86_64' }}
         run: >
           xcodebuild -project macosApp/NepaliKeyboard.xcodeproj -scheme NepaliKeyboard
           -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
-          ARCHS=arm64 build
+          ARCHS="$MAC_ARCHS" ONLY_ACTIVE_ARCH=NO build
       - if: github.ref == 'refs/heads/main' && steps.spm.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
