@@ -30,7 +30,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -44,6 +46,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -109,14 +114,7 @@ fun KeyboardStrip(
         Box(modifier = Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
             when {
                 isListening -> Listening(colors, partialResult)
-                errorMessage != null -> Text(
-                    text = stringResource(errorMessage),
-                    color = colors.error,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 12.dp)
-                )
+                errorMessage != null -> VoiceErrorMessage(colors, stringResource(errorMessage), onRetry = onMicClick)
                 latinText.isNotEmpty() -> Suggestions(
                     colors = colors,
                     words = buildList {
@@ -171,7 +169,7 @@ fun KeyboardStrip(
                 }
             }
         }
-        if (!isListening && latinText.isEmpty() && englishWords.isEmpty()) {
+        if (!isListening && errorMessage == null && latinText.isEmpty() && englishWords.isEmpty()) {
             if (modeLabel != null) ModeLabel(colors, modeLabel, onModeClick)
             if (keysShown != null) {
                 StripIcon(
@@ -411,6 +409,29 @@ private fun Listening(colors: KeyboardColors, partialResult: String?) {
             fontSize = 15.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/** Why voice typing failed, as wide as the strip allows; tapping it tries again. TalkBack reads it out. */
+@Composable
+private fun VoiceErrorMessage(colors: KeyboardColors, message: String, onRetry: () -> Unit) {
+    // The longer messages don't fit on one line at full size
+    var fits by remember(message) { mutableStateOf(true) }
+    Box(
+        Modifier.fillMaxWidth().fillMaxHeight().clickable(onClick = onRetry).padding(horizontal = 12.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Text(
+            text = message,
+            color = colors.error,
+            fontSize = if (fits) 16.sp else 12.sp,
+            lineHeight = if (fits) 24.sp else 17.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = if (fits) 1 else 2,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (it.hasVisualOverflow) fits = false },
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive }
         )
     }
 }

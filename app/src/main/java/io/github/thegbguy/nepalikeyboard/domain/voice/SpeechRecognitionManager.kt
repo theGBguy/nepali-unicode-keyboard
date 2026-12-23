@@ -23,6 +23,9 @@ class SpeechRecognitionManager(private val context: Context) : VoiceInput {
     private var listener: VoiceListener? = null
     private var isListening = false
 
+    /** Whether anything was heard in this session: tells "said nothing" from "not understood". */
+    private var heardSpeech = false
+
     /**
      * Check if speech recognition is available on this device.
      */
@@ -70,6 +73,7 @@ class SpeechRecognitionManager(private val context: Context) : VoiceInput {
 
         try {
             Log.d(TAG, "Starting Nepali speech recognition (ne-NP)")
+            heardSpeech = false
             speechRecognizer?.startListening(intent)
             isListening = true
         } catch (e: Exception) {
@@ -129,6 +133,7 @@ class SpeechRecognitionManager(private val context: Context) : VoiceInput {
 
             override fun onBeginningOfSpeech() {
                 Log.d(TAG, "User started speaking")
+                heardSpeech = true
                 listener?.onBeginningOfSpeech()
             }
 
@@ -159,7 +164,7 @@ class SpeechRecognitionManager(private val context: Context) : VoiceInput {
                     listener?.onResults(matches)
                 } else {
                     Log.d(TAG, "No speech results detected")
-                    listener?.onError(VoiceError.NO_SPEECH)
+                    listener?.onError(voiceError(SpeechRecognizer.ERROR_NO_MATCH))
                 }
             }
 
@@ -182,7 +187,7 @@ class SpeechRecognitionManager(private val context: Context) : VoiceInput {
             SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> VoiceError.MIC_PERMISSION
             SpeechRecognizer.ERROR_NETWORK,
             SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> VoiceError.NETWORK
-            SpeechRecognizer.ERROR_NO_MATCH,
+            SpeechRecognizer.ERROR_NO_MATCH -> if (heardSpeech) VoiceError.NOT_UNDERSTOOD else VoiceError.NO_SPEECH
             SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> VoiceError.NO_SPEECH
             SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> VoiceError.BUSY
             SpeechRecognizer.ERROR_SERVER -> VoiceError.SERVER

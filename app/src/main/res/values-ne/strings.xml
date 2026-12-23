@@ -9,7 +9,8 @@
     <string name="voice_error_unavailable">यो फोनमा बोलेर टाइप उपलब्ध छैन</string>
     <string name="voice_error_language">यो फोनमा नेपाली बोलेर टाइप अझै उपलब्ध छैन</string>
     <string name="voice_error_start_failed">बोलेर टाइप सुरु गर्न सकिएन</string>
-    <string name="voice_error_no_speech">केही सुनिएन। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="voice_error_no_speech">सुनिएन। फेरि बोल्न यहाँ थिच्नुहोस्।</string>
+    <string name="voice_error_not_understood">बुझिएन। फेरि बोल्न यहाँ थिच्नुहोस्।</string>
     <string name="voice_error_audio">आवाज रेकर्ड गर्न सकिएन</string>
     <string name="voice_error_network">बोलेर टाइप गर्न इन्टरनेट चाहिन्छ</string>
     <string name="voice_error_busy">बोलेर टाइप अहिले व्यस्त छ। फेरि प्रयास गर्नुहोस्।</string>

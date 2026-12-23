@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import android.content.Context
 import android.media.AudioManager
+import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
@@ -177,6 +178,16 @@ fun KeyboardView(
     val targetKeyHeight = fittingKeyHeight(state.feel, configuration.screenWidthDp, configuration.screenHeightDp).dp
     val keyHeight by animateDpAsState(targetKeyHeight, resize, label = "keyHeight")
     val numberRowKeyHeight = keyHeight - 6.dp
+
+    // A buzz too: someone speaking may not be looking at the strip
+    val view = LocalView.current
+    LaunchedEffect(state.voiceError) {
+        if (state.voiceError != null && state.feel.vibrate) {
+            view.performHapticFeedback(
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
+            )
+        }
+    }
 
     // A layout with another row (traditional Nepali has six, English five) changes the height. The
     // window never resizes for it (that flickers): a transparent spacer reserves room for the

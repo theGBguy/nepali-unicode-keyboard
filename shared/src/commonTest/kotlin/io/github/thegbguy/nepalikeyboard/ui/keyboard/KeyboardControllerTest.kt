@@ -11,6 +11,9 @@ import io.github.thegbguy.nepalikeyboard.domain.model.FieldKind
 import io.github.thegbguy.nepalikeyboard.domain.model.KeyData
 import io.github.thegbguy.nepalikeyboard.domain.model.KeyType
 import io.github.thegbguy.nepalikeyboard.domain.model.LanguageMode
+import io.github.thegbguy.nepalikeyboard.domain.voice.VoiceError
+import io.github.thegbguy.nepalikeyboard.domain.voice.VoiceInput
+import io.github.thegbguy.nepalikeyboard.domain.voice.VoiceListener
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -485,6 +488,36 @@ class KeyboardControllerTest {
         typeText("ba 1")
         assertEquals("BA 1", field.shown)
         assertFalse(keyboard.state.value.isCapsLock)
+    }
+
+    private class FakeVoice : VoiceInput {
+        lateinit var events: VoiceListener
+        var starts = 0
+        override fun isRecognitionAvailable() = true
+        override fun setListener(listener: VoiceListener) { events = listener }
+        override fun startListening() { starts++ }
+        override fun stopListening() {}
+        override fun destroy() {}
+    }
+
+    @Test
+    fun `a voice error stays until a key is pressed or voice is tried again`() {
+        val voice = FakeVoice()
+        keyboard.setVoiceInput(voice) { true }
+        keyboard.toggleVoiceInput()
+        voice.events.onReadyForSpeech()
+        voice.events.onError(VoiceError.NOT_UNDERSTOOD)
+        assertEquals(VoiceError.NOT_UNDERSTOOD, keyboard.state.value.voiceError)
+        assertFalse(keyboard.state.value.isVoiceListening)
+
+        keyboard.toggleVoiceInput()
+        assertEquals(2, voice.starts)
+        assertNull(keyboard.state.value.voiceError)
+
+        voice.events.onError(VoiceError.NO_SPEECH)
+        type("a")
+        assertNull(keyboard.state.value.voiceError)
+        assertEquals("a", field.shown)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

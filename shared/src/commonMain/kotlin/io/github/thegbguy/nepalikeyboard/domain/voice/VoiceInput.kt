@@ -7,7 +7,10 @@ enum class VoiceError {
     MIC_PERMISSION,
     AUDIO,
     NETWORK,
+    /** Nothing was said. */
     NO_SPEECH,
+    /** Something was said, but no words were recognized. */
+    NOT_UNDERSTOOD,
     BUSY,
     SERVER,
     LANGUAGE,

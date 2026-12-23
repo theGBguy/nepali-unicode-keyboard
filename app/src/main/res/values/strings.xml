@@ -13,7 +13,8 @@
     <string name="voice_error_unavailable">Voice typing isn’t available on this phone</string>
     <string name="voice_error_language">Nepali voice typing isn’t available on this phone yet</string>
     <string name="voice_error_start_failed">Couldn’t start voice typing</string>
-    <string name="voice_error_no_speech">Didn’t hear anything. Try again.</string>
+    <string name="voice_error_no_speech">Didn’t hear you. Tap to try again.</string>
+    <string name="voice_error_not_understood">Didn’t catch that. Tap to try again.</string>
     <string name="voice_error_audio">Couldn’t record audio</string>
     <string name="voice_error_network">Voice typing needs an internet connection</string>
     <string name="voice_error_busy">Voice typing is busy. Try again.</string>
