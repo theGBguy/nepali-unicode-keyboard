@@ -75,7 +75,7 @@ private val CardShape = RoundedCornerShape(20.dp)
 
 /** Everything a settings row can open; MainActivity turns these into intents and screens. */
 enum class SettingsLink {
-    FIX_KEYBOARD, GUIDE, PRIVACY, FEEDBACK, RATE, PRIVACY_POLICY, TERMS, LICENCES, SOURCE,
+    FIX_KEYBOARD, GUIDE, ADJUST_HEIGHT, PRIVACY, FEEDBACK, RATE, PRIVACY_POLICY, TERMS, LICENCES, SOURCE,
     // More from this developer: their Play listings
     PROPER_PDF, GPS_SIMULATOR, MERO_CONTACTS
 }
@@ -97,7 +97,7 @@ fun SettingsScreen(
     tryText: String,
     onTryTextChange: (String) -> Unit,
     onStyleChange: (LanguageMode) -> Unit,
-    onHeightChange: (KeyHeight) -> Unit,
+    onHeightChange: (Int) -> Unit,
     onThemeChange: (KeyboardTheme) -> Unit,
     onKeyBordersChange: (Boolean) -> Unit,
     onVibrateChange: (Boolean) -> Unit,
@@ -224,6 +224,12 @@ fun SettingsScreen(
                         onSelect = onHeightChange
                     )
                 }
+                RowDivider(inset = 16.dp)
+                val custom = feel.height !in listOf(KeyHeight.SHORT, KeyHeight.NORMAL, KeyHeight.TALL)
+                LinkRow(
+                    R.drawable.ic_ui_straighten, stringResource(R.string.settings_adjust_height),
+                    if (custom) stringResource(R.string.settings_height_custom) else null
+                ) { onLink(SettingsLink.ADJUST_HEIGHT) }
                 RowDivider(inset = 16.dp)
                 Column(Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)

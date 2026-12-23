@@ -42,8 +42,11 @@ enum KeyboardMetrics {
         row.allSatisfy { $0.keyType == .character && $0.primary.count == 1 && $0.primary.first!.isNumber }
     }
 
-    static func keyHeight(_ state: KeyboardState) -> CGFloat {
-        CGFloat(state.feel.height.dp)
+    /** The height set for the phone's orientation. In landscape, keys shrink if the keyboard would take over 80% of [screen]. */
+    static func keyHeight(_ state: KeyboardState, screen: CGSize) -> CGFloat {
+        let landscape = screen.width > screen.height
+        let height = state.feel.height(landscape: landscape)
+        return CGFloat(landscape ? KeyHeight.shared.fit(height: height, screenHeight: Int32(screen.height), share: 0.8) : height)
     }
 
     static func rowHeight(_ row: [KeyData], keyHeight: CGFloat) -> CGFloat {
@@ -51,13 +54,13 @@ enum KeyboardMetrics {
     }
 
     /** What a panel (emoji) replaces: the strip and the rows with the gaps between them. */
-    static func panelHeight(of state: KeyboardState) -> CGFloat {
-        height(of: state) - bottomPadding - rowGap
+    static func panelHeight(of state: KeyboardState, screen: CGSize) -> CGFloat {
+        height(of: state, screen: screen) - bottomPadding - rowGap
     }
 
     /** The whole keyboard: strip, rows and their gaps, bottom padding. */
-    static func height(of state: KeyboardState) -> CGFloat {
-        let keyHeight = keyHeight(state)
+    static func height(of state: KeyboardState, screen: CGSize) -> CGFloat {
+        let keyHeight = keyHeight(state, screen: screen)
         let rows = state.currentLayout.rows.reduce(CGFloat(0)) { $0 + rowHeight($1, keyHeight: keyHeight) + rowGap }
         return stripHeight + rows + bottomPadding
     }

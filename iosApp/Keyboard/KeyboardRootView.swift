@@ -30,20 +30,20 @@ struct KeyboardRootView: View {
     var body: some View {
         let state = model.state
         let colors = KeyboardColors.of(state.feel, scheme)
-        let keyHeight = KeyboardMetrics.keyHeight(state)
+        let keyHeight = KeyboardMetrics.keyHeight(state, screen: model.screen)
 
         ZStack(alignment: .bottomLeading) {
             VStack(spacing: 0) {
                 if state.showEmoji && state.emojiSearch == nil {
                     // In place of the strip and rows, at their height
                     EmojiPanel(model: model, state: state, colors: colors,
-                               height: KeyboardMetrics.panelHeight(of: state), keyHeight: keyHeight)
+                               height: KeyboardMetrics.panelHeight(of: state, screen: model.screen), keyHeight: keyHeight)
                 } else if state.showClipboard {
                     ClipboardPanel(model: model, state: state, colors: colors,
-                                   height: KeyboardMetrics.panelHeight(of: state), keyHeight: keyHeight)
+                                   height: KeyboardMetrics.panelHeight(of: state, screen: model.screen), keyHeight: keyHeight)
                 } else if let phase = state.handwriting {
                     HandwritingPanel(model: model, state: state, phase: phase, colors: colors,
-                                     height: KeyboardMetrics.panelHeight(of: state), keyHeight: keyHeight)
+                                     height: KeyboardMetrics.panelHeight(of: state, screen: model.screen), keyHeight: keyHeight)
                 } else {
                     // Searching emoji: the box takes the strip's place, the results the number row's
                     let search = state.emojiSearch

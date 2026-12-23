@@ -19,7 +19,9 @@ import io.github.thegbguy.nepalikeyboard.ui.keyboard.layouts.NepaliLayout
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -117,7 +119,16 @@ import io.github.thegbguy.nepalikeyboard.ui.keyboard.components.KeyboardStrip
 private val KeyGap = 5.dp
 private val RowGap = 7.dp
 private val StripHeight = 40.dp
-private val MinKeyHeight = 28.dp
+
+/**
+ * Letter-key height in dp for the phone's orientation. On a short screen (landscape) keys shrink so
+ * strip and rows take at most 60% of the height, or 80% once the user has set a landscape height.
+ */
+internal fun fittingKeyHeight(feel: KeyFeel, screenWidthDp: Int, screenHeightDp: Int): Int {
+    val landscape = screenWidthDp > screenHeightDp
+    val share = if (landscape && feel.landscapeHeight > 0) 0.8f else 0.6f
+    return KeyHeight.fit(feel.height(landscape), screenHeightDp, share)
+}
 
 private fun isNumberRow(row: List<KeyData>) =
     row.all { it.keyType == KeyType.CHARACTER && it.primary.singleOrNull()?.isDigit() == true }
@@ -133,11 +144,15 @@ private val PreviewHeight = 56.dp
 
 /**
  * The keyboard: strip, then key rows. Colours follow the system light/dark setting.
+ *
+ * @param preview Drawn in the app's settings: follows a height being dragged at once, with no
+ *   animation and no room kept above it for a taller layout.
  */
 @Composable
 fun KeyboardView(
     keyboard: KeyboardController = viewModel<KeyboardViewModel>().controller,
-    onInsetsChange: (visibleTop: Int, extraTop: Int) -> Unit = { _, _ -> }
+    onInsetsChange: (visibleTop: Int, extraTop: Int) -> Unit = { _, _ -> },
+    preview: Boolean = false
 ) {
     val state by keyboard.state.collectAsState()
     val rollover = remember { KeyRollover() }
@@ -154,15 +169,13 @@ fun KeyboardView(
 
     // Height changes (key height setting, a layout with another row, a panel) animate instead of
     // jumping: keys grow or shrink smoothly, and the keyboard's outline follows with a spring.
-    // On a short screen (landscape) keys shrink so strip and rows take at most 60% of the height
-    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    val resize: AnimationSpec<Dp> = if (preview) snap() else tween(220, easing = FastOutSlowInEasing)
+    val configuration = LocalConfiguration.current
     // Emoji search words load in the background with the emoji list
     val emojiWords by EmojiData.keywords.collectAsState()
     LaunchedEffect(emojiWords) { keyboard.emojiKeywords = emojiWords }
-    val tallestRows = NepaliLayout.getLayout().rows.size
-    val fittingKeyHeight = ((screenHeight * 0.6f - StripHeight) / tallestRows - RowGap).coerceAtLeast(MinKeyHeight)
-    val targetKeyHeight = minOf(state.feel.height.dp.dp, fittingKeyHeight)
-    val keyHeight by animateDpAsState(targetKeyHeight, tween(220, easing = FastOutSlowInEasing), label = "keyHeight")
+    val targetKeyHeight = fittingKeyHeight(state.feel, configuration.screenWidthDp, configuration.screenHeightDp).dp
+    val keyHeight by animateDpAsState(targetKeyHeight, resize, label = "keyHeight")
     val numberRowKeyHeight = keyHeight - 6.dp
 
     // A layout with another row (traditional Nepali has six, English five) changes the height. The
@@ -176,17 +189,17 @@ fun KeyboardView(
     var settledRows by remember { mutableStateOf(rowsTarget) }
     val rowsHeight by animateDpAsState(
         rowsTarget,
-        tween(220, easing = FastOutSlowInEasing),
+        resize,
         label = "rowsHeight",
         finishedListener = { settledRows = it }
     )
     // With only the strip showing there's nothing to reserve room for (it would push the strip
     // off a landscape screen); connecting or removing a keyboard may resize the window once.
-    val reservedRows = if (stripOnly) 0.dp else remember(targetKeyHeight) {
+    val reservedRows = if (stripOnly || preview) 0.dp else remember(targetKeyHeight) {
         listOf(EnglishLayout.getLayout(), NepaliLayout.getLayout()).maxOf { layout ->
             layout.rows.fold(0.dp) { sum, row -> sum + rowHeight(row, targetKeyHeight, targetKeyHeight - 6.dp) + RowGap }
         }
-    }.coerceAtLeast(rowsTarget)
+    }.coerceAtLeast(if (preview) 0.dp else rowsTarget)
     val reportedRows = maxOf(rowsTarget, settledRows)
     val density = LocalDensity.current
     val extraTop = with(density) { (reportedRows - rowsHeight).coerceAtLeast(0.dp).roundToPx() }

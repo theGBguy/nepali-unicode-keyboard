@@ -38,7 +38,8 @@ final class MacKeyboardPrefs: NSObject, KeyboardPrefs {
     var autoCapitalise = false
     var wordSuggestions = false
 
-    var keyHeight: KeyHeight = .normal
+    var keyHeight = KeyHeight.shared.NORMAL
+    var keyHeightLandscape: Int32 = 0
     var vibrate = false
     var sound = false
     var theme: KeyboardTheme = .system
@@ -48,6 +49,7 @@ final class MacKeyboardPrefs: NSObject, KeyboardPrefs {
     var handwriting = false
 
     var feel: KeyFeel {
-        KeyFeel(height: keyHeight, vibrate: vibrate, sound: sound, theme: theme, keyBorders: keyBorders)
+        KeyFeel(height: keyHeight, vibrate: vibrate, sound: sound, theme: theme, keyBorders: keyBorders,
+                landscapeHeight: keyHeightLandscape)
     }
 }

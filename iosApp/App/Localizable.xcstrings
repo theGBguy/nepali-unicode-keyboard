@@ -11,6 +11,16 @@
         }
       }
     },
+    "Adjust height": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उचाइ मिलाउनुहोस्"
+          }
+        }
+      }
+    },
     "App": {
       "localizations": {
         "ne": {
@@ -161,6 +171,16 @@
         }
       }
     },
+    "Custom": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आफ्नै नाप"
+          }
+        }
+      }
+    },
     "Dark": {
       "localizations": {
         "ne": {
@@ -187,6 +207,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "भयो"
+          }
+        }
+      }
+    },
+    "Drag the handle up or down.": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ह्यान्डललाई माथि वा तल तान्नुहोस्।"
           }
         }
       }
@@ -344,16 +374,6 @@
         }
       }
     },
-    "Key height": {
-      "localizations": {
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कीको उचाइ"
-          }
-        }
-      }
-    },
     "Keyboard": {
       "localizations": {
         "ne": {
@@ -364,12 +384,32 @@
         }
       }
     },
+    "Keyboard height": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किबोर्डको उचाइ"
+          }
+        }
+      }
+    },
     "Lali Gurans": {
       "localizations": {
         "ne": {
           "stringUnit": {
             "state": "translated",
             "value": "लालीगुराँस"
+          }
+        }
+      }
+    },
+    "Landscape": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तेर्सो"
           }
         }
       }
@@ -604,6 +644,16 @@
         }
       }
     },
+    "Orientation": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दिशा"
+          }
+        }
+      }
+    },
     "Paper": {
       "localizations": {
         "ne": {
@@ -630,6 +680,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "पासवर्ड फिल्डमा केही हुँदैन"
+          }
+        }
+      }
+    },
+    "Portrait": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ठाडो"
           }
         }
       }
@@ -676,6 +736,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "गलत शब्द वा समस्या रिपोर्ट गर्नुहोस्"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रिसेट"
           }
         }
       }

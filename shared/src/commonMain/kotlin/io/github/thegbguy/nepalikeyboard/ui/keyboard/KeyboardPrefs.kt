@@ -1,19 +1,51 @@
 package io.github.thegbguy.nepalikeyboard.ui.keyboard
 
 import io.github.thegbguy.nepalikeyboard.domain.model.LanguageMode
+import io.github.thegbguy.nepalikeyboard.ui.keyboard.layouts.NepaliLayout
 
-/** Key height presets. [dp] is the letter-key height (points on iOS); the digit row is 6 shorter. */
-enum class KeyHeight(val dp: Int) { SHORT(36), NORMAL(42), TALL(48) }
+/**
+ * Letter-key heights in dp (points on iOS); the digit row is 6 shorter. Three presets, or any height
+ * in [MIN]..[MAX] set by dragging in Settings.
+ */
+object KeyHeight {
+    const val SHORT = 36
+    const val NORMAL = 42
+    const val TALL = 48
+    const val MIN = 28
+    const val MAX = 64
+
+    private val presets = mapOf("SHORT" to SHORT, "NORMAL" to NORMAL, "TALL" to TALL)
+
+    /** Presets are stored by name, as in versions that had nothing else; other heights as a number. */
+    fun encode(height: Int): String = presets.entries.firstOrNull { it.value == height }?.key ?: height.toString()
+
+    fun decode(stored: String?): Int = presets[stored] ?: stored?.toIntOrNull()?.coerceIn(MIN, MAX) ?: NORMAL
+
+    /** [height], or less if the strip and the tallest layout would take more than [share] of the screen. */
+    fun fit(height: Int, screenHeight: Int, share: Float): Int {
+        val rows = NepaliLayout.getLayout().rows.size
+        val fitting = ((screenHeight * share - STRIP) / rows - ROW_GAP).toInt()
+        return minOf(height, fitting.coerceAtLeast(MIN))
+    }
+
+    private const val STRIP = 40
+    private const val ROW_GAP = 7
+}
 
 /** How the keyboard looks and feels; read by the keyboard view. */
 data class KeyFeel(
-    val height: KeyHeight = KeyHeight.NORMAL,
+    /** Key height in portrait; see [KeyHeight]. */
+    val height: Int = KeyHeight.NORMAL,
     val vibrate: Boolean = true,
     val sound: Boolean = false,
     val theme: KeyboardTheme = KeyboardTheme.SYSTEM,
     /** Off draws flat keys: no key fill or shadow, the letters straight on the background. */
-    val keyBorders: Boolean = true
-)
+    val keyBorders: Boolean = true,
+    /** Key height in landscape; 0 until it's set, which uses [height]. */
+    val landscapeHeight: Int = 0
+) {
+    fun height(landscape: Boolean): Int = if (landscape && landscapeHeight > 0) landscapeHeight else height
+}
 
 /** Keyboard settings the view model reads and writes. */
 interface KeyboardPrefs {
@@ -23,7 +55,8 @@ interface KeyboardPrefs {
     /** Whether the user last chose Nepali with the language key; restored on the next normal field. */
     var typeNepali: Boolean
 
-    var keyHeight: KeyHeight
+    var keyHeight: Int
+    var keyHeightLandscape: Int
     var vibrate: Boolean
     var sound: Boolean
     var theme: KeyboardTheme
@@ -44,14 +77,14 @@ interface KeyboardPrefs {
     /** The user agreed to handwriting (Google model download and ML Kit diagnostics). */
     var handwriting: Boolean
 
-    val feel: KeyFeel get() = KeyFeel(keyHeight, vibrate, sound, theme, keyBorders)
+    val feel: KeyFeel get() = KeyFeel(keyHeight, vibrate, sound, theme, keyBorders, keyHeightLandscape)
 }
 
 /** Used by tests and until the IME service supplies the stored settings. */
 class InMemoryKeyboardPrefs(
     override var nepaliStyle: LanguageMode = LanguageMode.TRANSLITERATION,
     override var typeNepali: Boolean = false,
-    override var keyHeight: KeyHeight = KeyHeight.NORMAL,
+    override var keyHeight: Int = KeyHeight.NORMAL,
     override var vibrate: Boolean = true,
     override var sound: Boolean = false,
     override var emojiRecents: List<String> = emptyList(),
@@ -61,5 +94,6 @@ class InMemoryKeyboardPrefs(
     override var wordSuggestions: Boolean = true,
     override var handwriting: Boolean = false,
     override var theme: KeyboardTheme = KeyboardTheme.SYSTEM,
-    override var keyBorders: Boolean = true
+    override var keyBorders: Boolean = true,
+    override var keyHeightLandscape: Int = 0
 ) : KeyboardPrefs

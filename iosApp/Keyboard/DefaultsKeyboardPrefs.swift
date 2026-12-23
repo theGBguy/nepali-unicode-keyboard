@@ -50,13 +50,22 @@ final class DefaultsKeyboardPrefs: NSObject, KeyboardPrefs {
         }
     }
 
-    var keyHeight: KeyHeight {
-        get {
-            let name = group.string(forKey: SharedSettings.Key.keyHeight)
-            return KeyHeight.entries.first { $0.name == name } ?? .normal
-        }
+    var keyHeight: Int32 {
+        get { KeyHeight.shared.decode(stored: group.string(forKey: SharedSettings.Key.keyHeight)) }
         // The app sets it; the keyboard never does
-        set { if canWriteGroup() { group.set(newValue.name, forKey: SharedSettings.Key.keyHeight) } }
+        set { if canWriteGroup() { group.set(KeyHeight.shared.encode(height: newValue), forKey: SharedSettings.Key.keyHeight) } }
+    }
+
+    /** 0 until it's set: landscape then uses [keyHeight]. An empty string (Reset) counts as not set. */
+    var keyHeightLandscape: Int32 {
+        get {
+            let stored = group.string(forKey: SharedSettings.Key.keyHeightLandscape) ?? ""
+            return stored.isEmpty ? 0 : KeyHeight.shared.decode(stored: stored)
+        }
+        set {
+            let stored = newValue == 0 ? "" : KeyHeight.shared.encode(height: newValue)
+            if canWriteGroup() { group.set(stored, forKey: SharedSettings.Key.keyHeightLandscape) }
+        }
     }
 
     /** Set in the app; follows light/dark mode by default. */
@@ -123,6 +132,7 @@ final class DefaultsKeyboardPrefs: NSObject, KeyboardPrefs {
     }
 
     var feel: KeyFeel {
-        KeyFeel(height: keyHeight, vibrate: vibrate, sound: sound, theme: theme, keyBorders: keyBorders)
+        KeyFeel(height: keyHeight, vibrate: vibrate, sound: sound, theme: theme, keyBorders: keyBorders,
+                landscapeHeight: keyHeightLandscape)
     }
 }

@@ -117,10 +117,15 @@
     <string name="settings_app_mero_contacts_sub">Big photo buttons so older parents can call family</string>
     <string name="settings_section_legal">Legal</string>
     <string name="settings_nepali_typing">Nepali typing</string>
-    <string name="settings_key_height">Key height</string>
+    <string name="settings_key_height">Keyboard height</string>
     <string name="settings_height_short">Short</string>
     <string name="settings_height_normal">Normal</string>
     <string name="settings_height_tall">Tall</string>
+    <string name="settings_adjust_height">Adjust height</string>
+    <string name="settings_height_custom">Custom</string>
+    <string name="adjust_height_hint">Drag the handle up or down.</string>
+    <string name="adjust_height_rotate">Turn the phone sideways to set the landscape height.</string>
+    <string name="adjust_height_reset">Reset</string>
     <string name="settings_section_look">Look</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_key_borders">Key borders</string>

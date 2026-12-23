@@ -11,6 +11,8 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var state: KeyboardState
     /** Whether iOS wants this keyboard to show its own key for the next keyboard. */
     @Published var needsInputModeSwitchKey = false
+    /** The screen in its current orientation, for the key height. */
+    @Published var screen = UIScreen.main.bounds.size
     /** Full Access, re-checked each time the keyboard opens (the user can change it any time). */
     @Published private(set) var hasFullAccess = false
     /** Something new was copied: the strip offers Paste, read only when tapped. */

@@ -38,9 +38,16 @@ class SharedKeyboardPrefs(context: Context) : KeyboardPrefs {
         get() = prefs.getBoolean(KEY_TYPE_NEPALI, true)
         set(value) = prefs.edit { putBoolean(KEY_TYPE_NEPALI, value) }
 
-    override var keyHeight: KeyHeight
-        get() = KeyHeight.entries.firstOrNull { it.name == prefs.getString(KEY_HEIGHT, null) } ?: KeyHeight.NORMAL
-        set(value) = prefs.edit { putString(KEY_HEIGHT, value.name) }
+    override var keyHeight: Int
+        get() = KeyHeight.decode(prefs.getString(KEY_HEIGHT, null))
+        set(value) = prefs.edit { putString(KEY_HEIGHT, KeyHeight.encode(value)) }
+
+    /** 0 until it's set: landscape then uses [keyHeight]. */
+    override var keyHeightLandscape: Int
+        get() = prefs.getString(KEY_HEIGHT_LANDSCAPE, null)?.let(KeyHeight::decode) ?: 0
+        set(value) = prefs.edit {
+            if (value == 0) remove(KEY_HEIGHT_LANDSCAPE) else putString(KEY_HEIGHT_LANDSCAPE, KeyHeight.encode(value))
+        }
 
     /** Light tick on each key, on by default. Android's own touch-feedback setting still applies. */
     override var vibrate: Boolean
@@ -100,6 +107,7 @@ class SharedKeyboardPrefs(context: Context) : KeyboardPrefs {
         const val KEY_HANDWRITING = "handwriting"
         const val KEY_EMOJI_RECENTS = "emoji_recents"
         const val KEY_HEIGHT = "key_height"
+        const val KEY_HEIGHT_LANDSCAPE = "key_height_landscape"
         const val KEY_VIBRATE = "vibrate"
         const val KEY_SOUND = "sound"
         const val KEY_TYPE_NEPALI = "type_nepali"

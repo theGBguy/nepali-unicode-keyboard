@@ -113,10 +113,15 @@
     <string name="settings_app_mero_contacts_sub">ठूला फोटो बटनले बुवाआमालाई परिवारमा फोन गर्न सजिलो</string>
     <string name="settings_section_legal">कानुनी</string>
     <string name="settings_nepali_typing">नेपाली टाइपिङ</string>
-    <string name="settings_key_height">कीको उचाइ</string>
+    <string name="settings_key_height">किबोर्डको उचाइ</string>
     <string name="settings_height_short">होचो</string>
     <string name="settings_height_normal">सामान्य</string>
     <string name="settings_height_tall">अग्लो</string>
+    <string name="settings_adjust_height">उचाइ मिलाउनुहोस्</string>
+    <string name="settings_height_custom">आफ्नै नाप</string>
+    <string name="adjust_height_hint">ह्यान्डललाई माथि वा तल तान्नुहोस्।</string>
+    <string name="adjust_height_rotate">तेर्सो उचाइ मिलाउन फोन तेर्स्याउनुहोस्।</string>
+    <string name="adjust_height_reset">रिसेट</string>
     <string name="settings_section_look">रूप</string>
     <string name="settings_theme">थिम</string>
     <string name="settings_key_borders">कीको किनारा</string>

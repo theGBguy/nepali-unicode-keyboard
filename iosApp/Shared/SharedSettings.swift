@@ -19,6 +19,7 @@ enum SharedSettings {
         /** When [nepaliStyle] was last set, in seconds since 1970, so the newer of two copies wins. */
         static let nepaliStyleTime = "nepali_style_time"
         static let keyHeight = "key_height"
+        static let keyHeightLandscape = "key_height_landscape"
         static let theme = "theme"
         static let keyBorders = "key_borders"
         static let smartSuggestions = "smart_suggestions"
@@ -65,9 +66,31 @@ enum NepaliStyle: String, CaseIterable {
     case traditional
 }
 
-/** Key height presets; stored as the shared `KeyHeight` enum's names. */
+/**
+ * Key heights as the app stores them, in the shared `KeyHeight`'s format: a preset's name, or a
+ * number for a height set by dragging. (The app doesn't link the shared Kotlin code.)
+ */
 enum KeySize: String, CaseIterable {
     case short = "SHORT"
     case normal = "NORMAL"
     case tall = "TALL"
+
+    var height: Int {
+        switch self {
+        case .short: return 36
+        case .normal: return 42
+        case .tall: return 48
+        }
+    }
+
+    static let range = 28...64
+
+    static func height(stored: String) -> Int {
+        if let preset = KeySize(rawValue: stored) { return preset.height }
+        return Int(stored).map { min(max($0, range.lowerBound), range.upperBound) } ?? KeySize.normal.height
+    }
+
+    static func stored(height: Int) -> String {
+        allCases.first { $0.height == height }?.rawValue ?? String(height)
+    }
 }

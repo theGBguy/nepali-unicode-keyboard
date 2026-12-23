@@ -17,13 +17,13 @@ final class KeyboardViewController: UIInputViewController {
         WordListLoader.loadIfNeeded()
 
         // The keyboard is as tall as its layout (traditional Nepali has a row more than English)
-        let height = view.heightAnchor.constraint(equalToConstant: KeyboardMetrics.height(of: model.state))
+        let height = view.heightAnchor.constraint(equalToConstant: KeyboardMetrics.height(of: model.state, screen: model.screen))
         // Below required, so iOS's own constraint wins during rotation instead of breaking ours
         height.priority = UILayoutPriority(999)
         height.isActive = true
         heightConstraint = height
-        heightWatch = model.$state
-            .map { KeyboardMetrics.height(of: $0) }
+        heightWatch = model.$state.combineLatest(model.$screen)
+            .map { KeyboardMetrics.height(of: $0, screen: $1) }
             .removeDuplicates()
             .sink { [weak self] height in
                 guard let self, let constraint = self.heightConstraint, constraint.constant != height else { return }
@@ -82,6 +82,9 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         model.needsInputModeSwitchKey = needsInputModeSwitchKey
+        // The orientation may have changed
+        let screen = (view.window?.windowScene?.screen ?? UIScreen.main).bounds.size
+        if model.screen != screen { model.screen = screen }
     }
 
     override func textDidChange(_ textInput: UITextInput?) {

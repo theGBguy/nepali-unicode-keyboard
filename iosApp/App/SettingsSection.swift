@@ -15,7 +15,8 @@ struct TypingSettings: View {
     @AppStorage(SharedSettings.Key.nepaliStyle, store: SharedSettings.group)
     private var style: NepaliStyle = .romanized
     @AppStorage(SharedSettings.Key.keyHeight, store: SharedSettings.group)
-    private var keySize: KeySize = .normal
+    private var keyHeight = KeySize.normal.rawValue
+    @State private var adjustHeight = false
     @AppStorage(SharedSettings.Key.theme, store: SharedSettings.group)
     private var theme: KeyboardThemeChoice = .system
     @AppStorage(SharedSettings.Key.keyBorders, store: SharedSettings.group)
@@ -78,16 +79,25 @@ struct TypingSettings: View {
             // Like Android: how the keyboard looks, right above the try-it field
             SettingsGroup("Look") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Key height")
-                    Picker("Key height", selection: $keySize) {
-                        Text("Short").tag(KeySize.short)
-                        Text("Normal").tag(KeySize.normal)
-                        Text("Tall").tag(KeySize.tall)
+                    Text("Keyboard height")
+                    // A height set by dragging matches no segment, so none is selected
+                    Picker("Keyboard height", selection: $keyHeight) {
+                        Text("Short").tag(KeySize.short.rawValue)
+                        Text("Normal").tag(KeySize.normal.rawValue)
+                        Text("Tall").tag(KeySize.tall.rawValue)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
                 }
                 .padding(16)
+                RowDivider(inset: 16)
+                LinkRow(icon: "arrow.up.and.down", title: "Adjust height",
+                        value: KeySize(rawValue: keyHeight) == nil ? String(localized: "Custom") : nil) {
+                    // The keyboard, if the try-it field has it open, would cover the drawing
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    adjustHeight = true
+                }
+                .fullScreenCover(isPresented: $adjustHeight) { AdjustHeightView() }
                 RowDivider(inset: 16)
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Theme")
@@ -98,7 +108,7 @@ struct TypingSettings: View {
                 SwitchRow(icon: "square.dashed", title: "Key borders", subtitle: "Off gives flat keys", isOn: $keyBorders)
             }
             .padding(.top, 28)
-            .onChange(of: keySize) { _ in onChange() }
+            .onChange(of: keyHeight) { _ in onChange() }
             .onChange(of: theme) { _ in onChange() }
             .onChange(of: keyBorders) { _ in onChange() }
         }
