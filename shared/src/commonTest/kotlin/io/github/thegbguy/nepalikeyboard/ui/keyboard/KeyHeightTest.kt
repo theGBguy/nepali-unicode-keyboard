@@ -28,6 +28,25 @@ class KeyHeightTest {
     }
 
     @Test
+    fun `large letters stay within short keys`() {
+        val feel = KeyFeel(letterSize = LetterSize.LARGEST)
+        assertEquals(29.4f, feel.fontSize(21f, keyHeight = 48f), 0.01f)
+        assertEquals(23.4f, feel.fontSize(21f, keyHeight = 36f), 0.01f)
+        assertEquals(21f, KeyFeel().fontSize(21f, keyHeight = 28f), 0.01f)
+    }
+
+    @Test
+    fun `only enlarged Devanagari letters move down`() {
+        val feel = KeyFeel(letterSize = LetterSize.LARGEST)
+        assertTrue(feel.letterDrop("ञ", 21f, 27f) > 3f)
+        assertEquals(0f, feel.letterDrop("ञ", 21f, 21f))
+        assertEquals(0f, feel.letterDrop("a", 21f, 27f))
+        assertEquals(0f, feel.letterDrop("१", 21f, 27f))
+        assertEquals(0f, feel.letterDrop("\u0941", 21f, 27f))
+        assertEquals(0f, feel.letterDrop("\u094D", 21f, 27f))
+    }
+
+    @Test
     fun `landscape uses the portrait height until it has its own`() {
         assertEquals(42, KeyFeel().height(landscape = true))
         assertEquals(34, KeyFeel(landscapeHeight = 34).height(landscape = true))

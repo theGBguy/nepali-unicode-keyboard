@@ -248,8 +248,11 @@ struct KeyView: View {
                 .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(visual.content)
         } else {
+            let base = Float(visual.fontSize)
+            let size = key.keyType == .character ? state.feel.fontSize(size: base, keyHeight: Float(height)) : base
             Text(visual.text ?? "")
-                .font(.system(size: visual.fontSize))
+                .font(.system(size: CGFloat(size)))
+                .offset(y: CGFloat(state.feel.letterDrop(text: visual.text ?? "", size: base, fontSize: size)))
                 .foregroundStyle(visual.content)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

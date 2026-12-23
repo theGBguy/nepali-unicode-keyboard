@@ -71,7 +71,7 @@ fun AdjustHeightScreen(
     val largest = KeyHeight.fit(KeyHeight.MAX, screen, if (landscape) 0.8f else 0.6f)
 
     val prefs = remember {
-        InMemoryKeyboardPrefs(nepaliStyle = nepaliStyle, typeNepali = true, theme = feel.theme, keyBorders = feel.keyBorders)
+        InMemoryKeyboardPrefs(nepaliStyle = nepaliStyle, typeNepali = true, theme = feel.theme, keyBorders = feel.keyBorders, letterSize = feel.letterSize)
     }
     val keyboard = remember { KeyboardController().also { it.prefs = prefs } }
     DisposableEffect(Unit) { onDispose { keyboard.close() } }

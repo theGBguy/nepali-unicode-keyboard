@@ -32,6 +32,15 @@ object KeyHeight {
     private const val ROW_GAP = 7
 }
 
+/** Size of the letters on the keys, times the normal size. */
+enum class LetterSize(val scale: Float) {
+    NORMAL(1f), LARGE(1.2f), LARGEST(1.4f);
+
+    companion object {
+        fun fromName(name: String?): LetterSize = entries.firstOrNull { it.name == name } ?: NORMAL
+    }
+}
+
 /** How the keyboard looks and feels; read by the keyboard view. */
 data class KeyFeel(
     /** Key height in portrait; see [KeyHeight]. */
@@ -42,8 +51,25 @@ data class KeyFeel(
     /** Off draws flat keys: no key fill or shadow, the letters straight on the background. */
     val keyBorders: Boolean = true,
     /** Key height in landscape; 0 until it's set, which uses [height]. */
-    val landscapeHeight: Int = 0
+    val landscapeHeight: Int = 0,
+    val letterSize: LetterSize = LetterSize.NORMAL
 ) {
+    /**
+     * Font size for a letter normally drawn at [size] on a key [keyHeight] tall. Large letters stay
+     * within the key, so short keys may not reach the full size.
+     */
+    fun fontSize(size: Float, keyHeight: Float): Float = maxOf(size, minOf(size * letterSize.scale, keyHeight * 0.65f))
+
+    /**
+     * How far down to draw [text] once it's enlarged to [fontSize] from [size]. Devanagari hangs from
+     * a line at the top of the letter, which would run into the corner hint. Every letter moves, with
+     * a hint or not, so a row keeps one line; signs that hang below (ु ू ृ ्) would leave the key.
+     */
+    fun letterDrop(text: String, size: Float, fontSize: Float): Float {
+        val letter = text.firstOrNull()?.let { it in '\u0900'..'\u0963' && it !in '\u0941'..'\u0944' && it != '\u094D' } == true
+        return if (letter) (fontSize - size) * 0.55f else 0f
+    }
+
     fun height(landscape: Boolean): Int = if (landscape && landscapeHeight > 0) landscapeHeight else height
 }
 
@@ -57,6 +83,7 @@ interface KeyboardPrefs {
 
     var keyHeight: Int
     var keyHeightLandscape: Int
+    var letterSize: LetterSize
     var vibrate: Boolean
     var sound: Boolean
     var theme: KeyboardTheme
@@ -77,7 +104,7 @@ interface KeyboardPrefs {
     /** The user agreed to handwriting (Google model download and ML Kit diagnostics). */
     var handwriting: Boolean
 
-    val feel: KeyFeel get() = KeyFeel(keyHeight, vibrate, sound, theme, keyBorders, keyHeightLandscape)
+    val feel: KeyFeel get() = KeyFeel(keyHeight, vibrate, sound, theme, keyBorders, keyHeightLandscape, letterSize)
 }
 
 /** Used by tests and until the IME service supplies the stored settings. */
@@ -95,5 +122,6 @@ class InMemoryKeyboardPrefs(
     override var handwriting: Boolean = false,
     override var theme: KeyboardTheme = KeyboardTheme.SYSTEM,
     override var keyBorders: Boolean = true,
-    override var keyHeightLandscape: Int = 0
+    override var keyHeightLandscape: Int = 0,
+    override var letterSize: LetterSize = LetterSize.NORMAL
 ) : KeyboardPrefs

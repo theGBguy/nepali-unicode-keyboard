@@ -68,6 +68,11 @@ final class DefaultsKeyboardPrefs: NSObject, KeyboardPrefs {
         }
     }
 
+    var letterSize: LetterSize {
+        get { LetterSize.companion.fromName(name: group.string(forKey: SharedSettings.Key.letterSize)) }
+        set { if canWriteGroup() { group.set(newValue.name, forKey: SharedSettings.Key.letterSize) } }
+    }
+
     /** Set in the app; follows light/dark mode by default. */
     var theme: KeyboardTheme {
         get { KeyboardTheme.companion.fromName(name: group.string(forKey: SharedSettings.Key.theme)) }
@@ -133,6 +138,6 @@ final class DefaultsKeyboardPrefs: NSObject, KeyboardPrefs {
 
     var feel: KeyFeel {
         KeyFeel(height: keyHeight, vibrate: vibrate, sound: sound, theme: theme, keyBorders: keyBorders,
-                landscapeHeight: keyHeightLandscape)
+                landscapeHeight: keyHeightLandscape, letterSize: letterSize)
     }
 }

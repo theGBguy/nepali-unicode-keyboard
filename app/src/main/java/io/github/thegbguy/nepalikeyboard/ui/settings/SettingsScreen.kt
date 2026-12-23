@@ -63,6 +63,7 @@ import io.github.thegbguy.nepalikeyboard.domain.model.LanguageMode
 import io.github.thegbguy.nepalikeyboard.locale.AppLanguage
 import io.github.thegbguy.nepalikeyboard.ui.keyboard.KeyFeel
 import io.github.thegbguy.nepalikeyboard.ui.keyboard.KeyHeight
+import io.github.thegbguy.nepalikeyboard.ui.keyboard.LetterSize
 import io.github.thegbguy.nepalikeyboard.update.UpdateState
 import io.github.thegbguy.nepalikeyboard.ui.keyboard.KeyboardTheme
 import io.github.thegbguy.nepalikeyboard.ui.setup.ChoiceOption
@@ -98,6 +99,7 @@ fun SettingsScreen(
     onTryTextChange: (String) -> Unit,
     onStyleChange: (LanguageMode) -> Unit,
     onHeightChange: (Int) -> Unit,
+    onLetterSizeChange: (LetterSize) -> Unit,
     onThemeChange: (KeyboardTheme) -> Unit,
     onKeyBordersChange: (Boolean) -> Unit,
     onVibrateChange: (Boolean) -> Unit,
@@ -230,6 +232,20 @@ fun SettingsScreen(
                     R.drawable.ic_ui_straighten, stringResource(R.string.settings_adjust_height),
                     if (custom) stringResource(R.string.settings_height_custom) else null
                 ) { onLink(SettingsLink.ADJUST_HEIGHT) }
+                RowDivider(inset = 16.dp)
+                Column(Modifier.padding(16.dp)) {
+                    Text(stringResource(R.string.settings_letter_size), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.height(10.dp))
+                    SegmentedChoice(
+                        options = listOf(
+                            ChoiceOption(LetterSize.NORMAL, stringResource(R.string.settings_height_normal)),
+                            ChoiceOption(LetterSize.LARGE, stringResource(R.string.settings_letters_large)),
+                            ChoiceOption(LetterSize.LARGEST, stringResource(R.string.settings_letters_largest))
+                        ),
+                        selected = feel.letterSize,
+                        onSelect = onLetterSizeChange
+                    )
+                }
                 RowDivider(inset = 16.dp)
                 Column(Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)

@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 /**
  * Settings the app and the keyboard share through the App Group. The app writes them; the
@@ -20,6 +21,7 @@ enum SharedSettings {
         static let nepaliStyleTime = "nepali_style_time"
         static let keyHeight = "key_height"
         static let keyHeightLandscape = "key_height_landscape"
+        static let letterSize = "letter_size"
         static let theme = "theme"
         static let keyBorders = "key_borders"
         static let smartSuggestions = "smart_suggestions"
@@ -64,6 +66,21 @@ enum SharedSettings {
 enum NepaliStyle: String, CaseIterable {
     case romanized
     case traditional
+}
+
+/** Size of the letters on the keys; stored as the shared `LetterSize` enum's names. */
+enum LetterSizeChoice: String, CaseIterable {
+    case normal = "NORMAL"
+    case large = "LARGE"
+    case largest = "LARGEST"
+
+    var scale: CGFloat {
+        switch self {
+        case .normal: return 1
+        case .large: return 1.2
+        case .largest: return 1.4
+        }
+    }
 }
 
 /**

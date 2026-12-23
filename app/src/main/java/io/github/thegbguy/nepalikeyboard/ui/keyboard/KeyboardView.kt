@@ -751,7 +751,9 @@ private fun Key(
                 .background(background),
             contentAlignment = Alignment.Center
         ) {
-            KeyContent(visual)
+            val base = visual.fontSize.value
+            val size = if (key.keyType == KeyType.CHARACTER) feel.fontSize(base, height.value) else base
+            Box(Modifier.offset(y = feel.letterDrop(visual.text.orEmpty(), base, size).dp)) { KeyContent(visual, size.sp) }
             visual.hint?.let {
                 Text(
                     text = it,
@@ -794,7 +796,7 @@ private fun playKeySound(context: Context, key: KeyData) {
 }
 
 @Composable
-private fun KeyContent(visual: KeyVisual) {
+private fun KeyContent(visual: KeyVisual, fontSize: TextUnit) {
     if (visual.icon != null) {
         Icon(
             painter = painterResource(visual.icon),
@@ -806,7 +808,7 @@ private fun KeyContent(visual: KeyVisual) {
         Text(
             text = visual.text.orEmpty(),
             color = visual.content,
-            fontSize = visual.fontSize,
+            fontSize = fontSize,
             fontWeight = FontWeight.Normal,
             textAlign = TextAlign.Center,
             maxLines = 1,

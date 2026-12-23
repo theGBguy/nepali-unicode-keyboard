@@ -18,6 +18,8 @@ struct AdjustHeightView: View {
     private var keyBorders = true
     @AppStorage(SharedSettings.Key.nepaliStyle, store: SharedSettings.group)
     private var style: NepaliStyle = .romanized
+    @AppStorage(SharedSettings.Key.letterSize, store: SharedSettings.group)
+    private var letterSize: LetterSizeChoice = .normal
     @State private var landscape = false
     /** The height when the drag began. */
     @State private var dragStart: Int?
@@ -63,7 +65,8 @@ struct AdjustHeightView: View {
                 Spacer(minLength: 0)
                 handle
                 KeyboardDrawing(height: CGFloat(height), traditional: style == .traditional,
-                                swatch: theme.swatch(dark: scheme == .dark), keyBorders: keyBorders)
+                                swatch: theme.swatch(dark: scheme == .dark), keyBorders: keyBorders,
+                                letterSize: max(21, min(21 * letterSize.scale, CGFloat(height) * 0.65)))
             }
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Adjust height")
@@ -122,6 +125,8 @@ struct KeyboardDrawing: View {
     let traditional: Bool
     let swatch: ThemeSwatch
     let keyBorders: Bool
+    /** Already fitted to the key, like the shared `KeyFeel.fontSize`. */
+    let letterSize: CGFloat
 
     /** The rows above the bottom one; ⇧ and ⌫ stand for those keys. */
     static func rows(traditional: Bool) -> [[String]] {
@@ -140,7 +145,7 @@ struct KeyboardDrawing: View {
                         switch label {
                         case "⇧": key(symbol: "shift")
                         case "⌫": key(symbol: "delete.left")
-                        default: key(label)
+                        default: key(label, size: letterSize)
                         }
                     }
                 }

@@ -120,6 +120,7 @@ class MainActivity : ComponentActivity() {
                         onTryTextChange = { tryText = it },
                         onStyleChange = onStyleChange,
                         onHeightChange = { keyboardPrefs.keyHeight = it; feel = keyboardPrefs.feel },
+                        onLetterSizeChange = { keyboardPrefs.letterSize = it; feel = keyboardPrefs.feel },
                         onThemeChange = { keyboardPrefs.theme = it; feel = keyboardPrefs.feel },
                         onKeyBordersChange = { keyboardPrefs.keyBorders = it; feel = keyboardPrefs.feel },
                         onVibrateChange = { keyboardPrefs.vibrate = it; feel = keyboardPrefs.feel },

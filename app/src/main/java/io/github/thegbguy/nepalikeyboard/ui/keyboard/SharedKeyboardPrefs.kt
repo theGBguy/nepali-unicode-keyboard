@@ -49,6 +49,10 @@ class SharedKeyboardPrefs(context: Context) : KeyboardPrefs {
             if (value == 0) remove(KEY_HEIGHT_LANDSCAPE) else putString(KEY_HEIGHT_LANDSCAPE, KeyHeight.encode(value))
         }
 
+    override var letterSize: LetterSize
+        get() = LetterSize.fromName(prefs.getString(KEY_LETTER_SIZE, null))
+        set(value) = prefs.edit { putString(KEY_LETTER_SIZE, value.name) }
+
     /** Light tick on each key, on by default. Android's own touch-feedback setting still applies. */
     override var vibrate: Boolean
         get() = prefs.getBoolean(KEY_VIBRATE, true)
@@ -108,6 +112,7 @@ class SharedKeyboardPrefs(context: Context) : KeyboardPrefs {
         const val KEY_EMOJI_RECENTS = "emoji_recents"
         const val KEY_HEIGHT = "key_height"
         const val KEY_HEIGHT_LANDSCAPE = "key_height_landscape"
+        const val KEY_LETTER_SIZE = "letter_size"
         const val KEY_VIBRATE = "vibrate"
         const val KEY_SOUND = "sound"
         const val KEY_TYPE_NEPALI = "type_nepali"

@@ -121,6 +121,9 @@
     <string name="settings_height_short">Short</string>
     <string name="settings_height_normal">Normal</string>
     <string name="settings_height_tall">Tall</string>
+    <string name="settings_letter_size">Letter size</string>
+    <string name="settings_letters_large">Large</string>
+    <string name="settings_letters_largest">Largest</string>
     <string name="settings_adjust_height">Adjust height</string>
     <string name="settings_height_custom">Custom</string>
     <string name="adjust_height_hint">Drag the handle up or down.</string>

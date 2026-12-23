@@ -414,12 +414,42 @@
         }
       }
     },
+    "Large": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ठूलो"
+          }
+        }
+      }
+    },
+    "Largest": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सबैभन्दा ठूलो"
+          }
+        }
+      }
+    },
     "Legal": {
       "localizations": {
         "ne": {
           "stringUnit": {
             "state": "translated",
             "value": "कानुनी"
+          }
+        }
+      }
+    },
+    "Letter size": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अक्षरको आकार"
           }
         }
       }

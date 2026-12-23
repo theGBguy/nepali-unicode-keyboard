@@ -17,6 +17,8 @@ struct TypingSettings: View {
     @AppStorage(SharedSettings.Key.keyHeight, store: SharedSettings.group)
     private var keyHeight = KeySize.normal.rawValue
     @State private var adjustHeight = false
+    @AppStorage(SharedSettings.Key.letterSize, store: SharedSettings.group)
+    private var letterSize: LetterSizeChoice = .normal
     @AppStorage(SharedSettings.Key.theme, store: SharedSettings.group)
     private var theme: KeyboardThemeChoice = .system
     @AppStorage(SharedSettings.Key.keyBorders, store: SharedSettings.group)
@@ -99,6 +101,18 @@ struct TypingSettings: View {
                 }
                 .fullScreenCover(isPresented: $adjustHeight) { AdjustHeightView() }
                 RowDivider(inset: 16)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Letter size")
+                    Picker("Letter size", selection: $letterSize) {
+                        Text("Normal").tag(LetterSizeChoice.normal)
+                        Text("Large").tag(LetterSizeChoice.large)
+                        Text("Largest").tag(LetterSizeChoice.largest)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+                .padding(16)
+                RowDivider(inset: 16)
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Theme")
                     ThemePicker(selection: $theme, keyBorders: keyBorders)
@@ -109,6 +123,7 @@ struct TypingSettings: View {
             }
             .padding(.top, 28)
             .onChange(of: keyHeight) { _ in onChange() }
+            .onChange(of: letterSize) { _ in onChange() }
             .onChange(of: theme) { _ in onChange() }
             .onChange(of: keyBorders) { _ in onChange() }
         }
