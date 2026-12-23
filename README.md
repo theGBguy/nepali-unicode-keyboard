@@ -28,12 +28,13 @@ A keyboard for typing Nepali in Unicode, in any app. It's on Google Play for And
 - **Romanized typing.** Type `namaste` and get नमस्ते. Suggestions come from a built-in Nepali word list. Half letters, ञ and the eyelash ra (र्‍य) can be typed directly, and a typing guide in the app shows what to type for each letter.
 - **Traditional layout.** Nepali Unicode (traditional) with long-press shift characters.
 - **English word suggestions.** Completions and corrections of the English word you're typing (`becuse` → because, `dont` → don't), from a built-in English word list; English sentences start with a capital where the field asks for it.
-- **Smart suggestions.** Bikram Sambat dates (`aaja`, `bholi`, `2026-10-21`), amounts in Nepali digits and words, and land/gold units (aana, ropani, tola).
+- **Smart suggestions.** Bikram Sambat dates (`aaja`, `bholi`, `date`, `2026-10-21`), amounts in Nepali digits and words, and land/gold units (aana, ropani, tola).
 - **Handwriting** with ML Kit Digital Ink, opt-in.
 - **Voice typing** (Android) through the phone's speech service. Say अल्पविराम, प्रश्नचिन्ह or पूर्णविराम for , ? ।
 - **Physical keyboards** (Android). Romanized typing goes through the same engine; traditional typing uses the standard Windows Nepali layout. Ctrl + Space switches the language, and the screen shows just the suggestion strip, with a button to bring up the keys.
 - **Accessibility.** Works with TalkBack and VoiceOver: keys read their character (vowel signs and marks by name, e.g. "आ vowel sign", "Halanta"; Devanagari is spoken with a Hindi voice where no Nepali one is installed), the language key reads the current mode, and long-press actions are in the actions menu.
 - **Themes.** Nine keyboard themes (System, Light, Dark, Himalaya, Lali Gurans, Terai, Midnight, Dusk, Paper), with an option for flat keys without borders.
+- **Size and feel.** Drag to set the keyboard height, separately for portrait and landscape; choose the letter size and the long-press delay.
 - A flag on the language key (🇳🇵 / 🇬🇧) shows which language you're typing. Emoji with search in English or Nepali, clipboard history, English and Nepali app UI.
 - **Mac.** An input method with the same Romanized and traditional typing, word and smart suggestions in a strip under the cursor, and the typing guide in its settings.
 - **Privacy.** Nothing you type leaves the phone or the Mac. On Android, password fields get plain English with no suggestions or voice; on iOS, the system switches to Apple's keyboard.

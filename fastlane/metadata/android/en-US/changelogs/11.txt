@@ -1,0 +1,8 @@
+What's new in 1.6.0
+• Adjust the keyboard height by dragging, and pick a letter size
+• Set how long to hold a key for its second character
+• Better Romanized suggestions: chat spellings like hunxa, verb forms, everyday English words
+• Fast typing keeps letters in order
+• Type "date" for today's date in AD and BS
+• Clearer messages when voice typing fails
+• Bug fixes and enhancements

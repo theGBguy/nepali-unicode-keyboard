@@ -7,7 +7,7 @@ TRADITIONAL LAYOUT
 Prefer the traditional Nepali Unicode layout? Switch to it once and it stays. Shift characters show as small hints on each key, and a long press types them. Vowel signs join correctly, so अ + ा gives आ, not अा.
 
 MADE FOR NEPAL
-• Dates: type "aaja", "bholi" or a date like 2026-10-21 and get the Bikram Sambat date: २०८३ कार्तिक ४, बुधबार
+• Dates: type "aaja", "bholi", "date" or a date like 2026-10-21 and get the Bikram Sambat date: २०८३ कार्तिक ४, बुधबार
 • Amounts: 1500000 becomes १५,००,००० or पन्ध्र लाख, and "ru 500" becomes पाँच सय रुपैयाँ मात्र for cheques
 • Land and gold: "5 aana" shows (१,७११ वर्ग फिट); ropani, bigha, kattha, tola and grams too
 
@@ -23,7 +23,7 @@ ALSO INCLUDED
 • English word suggestions: complete and correct words as you type
 • Emoji panel with search in English or Nepali, and your recently used emoji first
 • Clipboard history: your recent copies and pinned items, kept on your phone
-• Three key heights: Short, Normal and Tall
+• Make it fit your hands: drag to set the keyboard height, with a separate one for landscape, and choose the letter size and long-press delay
 • Works with a physical keyboard: type Romanized or traditional Nepali, and Ctrl + Space switches the language
 • TalkBack reads out the keys and suggestions
 • Nine themes, including Himalaya, Lali Gurans and Midnight, or System to follow your phone's light/dark setting; turn off key borders for flat keys
