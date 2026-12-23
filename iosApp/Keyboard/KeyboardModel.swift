@@ -6,6 +6,8 @@ import NepaliKeyboardShared
 @MainActor
 final class KeyboardModel: ObservableObject {
     let controller = KeyboardController()
+    /** Types overlapping keys in the order they were touched, like Android. */
+    let rollover = KeyRollover()
     @Published private(set) var state: KeyboardState
     /** Whether iOS wants this keyboard to show its own key for the next keyboard. */
     @Published var needsInputModeSwitchKey = false

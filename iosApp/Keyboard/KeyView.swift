@@ -118,7 +118,7 @@ func languageName(_ language: LanguageMode) -> String {
 }
 
 /**
- * One key. Taps fire on release; a long-press types the corner hint (or opens the language menu
+ * One key. Taps fire on release, or once the next key is touched (`KeyRollover`); a long-press types the corner hint (or opens the language menu
  * on the flag key); backspace deletes on touch-down and repeats while held. Character keys show a preview
  * bubble above the finger.
  *
@@ -135,6 +135,7 @@ struct KeyView: View {
     @State private var pressed = false
     @State private var longPressTask: Task<Void, Never>?
     @State private var longPressed = false
+    @State private var press: KeyRollover.Press?
 
     private static let longPressDelay: UInt64 = 400_000_000
 
@@ -183,11 +184,16 @@ struct KeyView: View {
                         pressed = true
                         model.keyDown()
                         longPressed = false
+                        // Letters, digits, space and Return
+                        let rolls = key.keyType == .character || key.primary == " " || key.primary == "↵"
+                        press = model.rollover.press(rolls: rolls) { if !isBackspace { model.tap(key) } }
                         if isBackspace { model.tap(key) }
                         if isBackspace || isLanguageKey || isShiftKey || alternate != nil {
                             longPressTask = Task { @MainActor in
                                 try? await Task.sleep(nanoseconds: Self.longPressDelay)
                                 guard !Task.isCancelled, pressed else { return }
+                                // Another key was touched first, so this one has typed already
+                                if press?.finish() == false { return }
                                 longPressed = true
                                 if isBackspace {
                                     // Like Android: repeating starts only once the key is held
@@ -208,9 +214,9 @@ struct KeyView: View {
                         longPressTask = nil
                         if isBackspace {
                             if longPressed { model.backspaceRepeat(false) }
-                        } else if !longPressed {
-                            model.tap(key)
                         }
+                        press?.release()
+                        press = nil
                     }
             )
             .accessibilityElement()

@@ -33,7 +33,10 @@ import android.view.HapticFeedbackConstants
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -68,6 +71,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.SideEffect
@@ -136,6 +140,7 @@ fun KeyboardView(
     onInsetsChange: (visibleTop: Int, extraTop: Int) -> Unit = { _, _ -> }
 ) {
     val state by keyboard.state.collectAsState()
+    val rollover = remember { KeyRollover() }
     val colors = keyboardColors(state.feel)
     LightNavigationButtons(!colors.dark)
     val enterLabel = enterKeyLabel(state.field)
@@ -364,6 +369,7 @@ fun KeyboardView(
                             colors = colors,
                             height = if (isNumberRow) numberRowKeyHeight else keyHeight,
                             feel = state.feel,
+                            rollover = rollover,
                             onTap = { keyboard.onKeyClick(key) },
                             onLongPress = when {
                                 isLanguageKey -> ({ keyboard.onLanguageLongPress() })
@@ -564,6 +570,10 @@ private fun keyVisual(
     }
 }
 
+/** Letters, digits, space and Enter; see [KeyRollover]. */
+private val KeyData.rolls: Boolean
+    get() = keyType == KeyType.CHARACTER || primary == " " || primary == "↵"
+
 /** What TalkBack reads and offers for a key. */
 private data class KeyA11y(
     val label: String,
@@ -602,7 +612,7 @@ private fun languageName(mode: LanguageMode): String = stringResource(
 )
 
 /**
- * One key. Taps fire on release; a long-press types the corner hint; backspace deletes on
+ * One key. Taps fire on release, or once the next key is touched ([KeyRollover]); a long-press types the corner hint; backspace deletes on
  * touch-down and repeats while held. Each press gives a light haptic tick, and character keys
  * show a preview bubble above the finger.
  *
@@ -616,6 +626,7 @@ private fun Key(
     colors: KeyboardColors,
     height: Dp,
     feel: KeyFeel,
+    rollover: KeyRollover,
     onTap: () -> Unit,
     onLongPress: (() -> Unit)?,
     onRepeatStart: (() -> Unit)?,
@@ -634,7 +645,6 @@ private fun Key(
     val currentFeel by rememberUpdatedState(feel)
     val currentKey by rememberUpdatedState(key)
     val repeating = onRepeatStart != null
-    val hasLongPress = onLongPress != null
     // Press feedback: a quick tint (in fast, out slower) and a slight shrink that springs back.
     // The tint mixes in the text colour, so it darkens keys in light mode and lightens them in dark.
     // Flat keys (key borders off) have no fill at rest, only the press tint; Enter keeps its accent.
@@ -678,25 +688,44 @@ private fun Key(
                 onClick { tap(); true }
                 if (a11y.actions.isNotEmpty()) customActions = a11y.actions
             }
-            .pointerInput(key.primary, repeating, hasLongPress) {
-                detectTapGestures(
-                    onPress = {
-                        pressed = true
-                        if (currentFeel.vibrate) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                        if (currentFeel.sound) playKeySound(view.context, currentKey)
+            // Not keyed on whether there's a long-press: typing the held key can turn shift off,
+            // which gives this key its corner hint back and would drop the touch already on it
+            .pointerInput(key.primary, repeating) {
+                awaitEachGesture {
+                    awaitFirstDown().consume()
+                    pressed = true
+                    if (currentFeel.vibrate) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    if (currentFeel.sound) playKeySound(view.context, currentKey)
+                    val press = rollover.press(rolls = currentKey.rolls) { if (!repeating) tap() }
+                    try {
                         if (repeating) tap()
-                        tryAwaitRelease()
+                        val up = try {
+                            withTimeout(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation() }
+                        } catch (_: PointerEventTimeoutCancellationException) {
+                            if (repeating) {
+                                repeatStart?.invoke()
+                            } else {
+                                longPress?.let { if (press.finish()) it() }
+                            }
+                            // The finger may slide while it holds; only lifting it ends the press
+                            do {
+                                val event = awaitPointerEvent()
+                                event.changes.forEach { it.consume() }
+                            } while (event.changes.any { it.pressed })
+                            press.release()
+                            null
+                        }
+                        if (up != null) {
+                            up.consume()
+                            press.release()
+                        }
+                    } finally {
+                        // Nothing more to type if the touch was cancelled
+                        press.finish()
                         pressed = false
-                        // Stop repeating on release or when the gesture is cancelled
                         if (repeating) repeatEnd?.invoke()
-                    },
-                    onTap = { if (!repeating) tap() },
-                    onLongPress = when {
-                        repeating -> { _ -> repeatStart?.invoke() }
-                        hasLongPress -> { _ -> longPress?.invoke() }
-                        else -> null
                     }
-                )
+                }
             }
     ) {
         Box(
