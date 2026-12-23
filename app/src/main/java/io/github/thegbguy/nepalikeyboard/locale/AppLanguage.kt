@@ -11,8 +11,8 @@ import java.util.Locale
 /**
  * The app's UI language: follow the phone, or force English or Nepali.
  *
- * Android 13+ handles per-app languages itself (LocaleManager + locales_config.xml), including the
- * keyboard service. Older versions have no such setting, so the choice is stored here and applied
+ * Android 13+ handles per-app languages itself (LocaleManager + locales_config.xml), except in the
+ * keyboard: its window gets the phone's configuration, so [localized] sets the language there. Older versions have no such setting, so the choice is stored here and applied
  * by wrapping each Activity's and the IME service's base context in [wrap].
  */
 object AppLanguage {
@@ -36,8 +36,7 @@ object AppLanguage {
 
     /**
      * Saves the choice. On Android 13+ the system recreates running activities; on older versions
-     * the caller must recreate its activity, and the keyboard picks the language up the next time
-     * its service starts.
+     * the caller must recreate its activity.
      */
     fun set(context: Context, tag: String) {
         prefs(context).edit { putString(KEY_TAG, tag) }
@@ -55,6 +54,12 @@ object AppLanguage {
         val config = Configuration(base.resources.configuration)
         config.setLocale(Locale.forLanguageTag(tag))
         return base.createConfigurationContext(config)
+    }
+
+    /** [base] in the language [tag], for [config]; [base] itself when following the phone. */
+    fun localized(base: Context, config: Configuration, tag: String): Context {
+        if (tag == SYSTEM) return base
+        return base.createConfigurationContext(Configuration(config).apply { setLocale(Locale.forLanguageTag(tag)) })
     }
 
     private fun prefs(context: Context) =

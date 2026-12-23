@@ -5,11 +5,19 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.inputmethodservice.InputMethodService
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.AbstractComposeView
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.thegbguy.nepalikeyboard.domain.voice.SpeechRecognitionManager
+import io.github.thegbguy.nepalikeyboard.locale.AppLanguage
 
 class ComposeKeyboardView(
     context: Context,
@@ -38,7 +46,19 @@ class ComposeKeyboardView(
             }
         }
 
-        KeyboardView(keyboard = keyboard, onInsetsChange = ::updateInsets)
+        val configuration = LocalConfiguration.current
+        val localized = remember(configuration, language) { AppLanguage.localized(context, configuration, language) }
+        CompositionLocalProvider(LocalContext provides localized) {
+            KeyboardView(keyboard = keyboard, onInsetsChange = ::updateInsets)
+        }
+    }
+
+    /** The app's chosen language. Android shows keyboard windows in the phone's, whatever the app's is. */
+    private var language by mutableStateOf(AppLanguage.current(context))
+
+    /** Call when the keyboard is shown: the language may have been changed in Settings. */
+    fun refreshLanguage() {
+        language = AppLanguage.current(context)
     }
 
     /** Window y of the drawn keyboard's top; -1 until it has been laid out. */

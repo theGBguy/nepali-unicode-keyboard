@@ -169,6 +169,7 @@ class NepaliIMEService : InputMethodService(),
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        keyboardView?.refreshLanguage()
         keyboard.editor = { currentInputConnection?.let(::InputConnectionEditor) }
         keyboard.onHardwareKeyboardChanged(hasHardwareKeyboard())
         keyboard.onInputStarted(FieldInfo.from(info), restarting)
