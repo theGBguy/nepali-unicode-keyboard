@@ -87,6 +87,7 @@ android {
 // dependency adds any permission not in this list, so a new one can't slip into a release unnoticed.
 val allowedPermissions = listOf(
     "android.permission.RECORD_AUDIO", // voice typing
+    "android.permission.VIBRATE", // the buzz when voice typing fails
     "android.permission.INTERNET", // handwriting (ML Kit)
     "android.permission.ACCESS_NETWORK_STATE", // ML Kit model download
     "android.permission.WAKE_LOCK", // WorkManager, used by ML Kit downloads

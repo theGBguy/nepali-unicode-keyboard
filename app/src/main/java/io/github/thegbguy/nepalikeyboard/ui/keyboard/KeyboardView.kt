@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import android.content.Context
 import android.media.AudioManager
-import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
@@ -182,11 +181,7 @@ fun KeyboardView(
     // A buzz too: someone speaking may not be looking at the strip
     val view = LocalView.current
     LaunchedEffect(state.voiceError) {
-        if (state.voiceError != null && state.feel.vibrate) {
-            view.performHapticFeedback(
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
-            )
-        }
+        if (state.voiceError != null && state.feel.vibrate) errorBuzz(view.context)
     }
 
     // A layout with another row (traditional Nepali has six, English five) changes the height. The
