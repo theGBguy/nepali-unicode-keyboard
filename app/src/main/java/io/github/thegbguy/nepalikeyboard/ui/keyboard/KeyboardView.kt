@@ -19,7 +19,9 @@ import io.github.thegbguy.nepalikeyboard.ui.keyboard.layouts.NepaliLayout
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -33,7 +35,10 @@ import android.view.HapticFeedbackConstants
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -68,6 +73,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.SideEffect
@@ -113,7 +119,16 @@ import io.github.thegbguy.nepalikeyboard.ui.keyboard.components.KeyboardStrip
 private val KeyGap = 5.dp
 private val RowGap = 7.dp
 private val StripHeight = 40.dp
-private val MinKeyHeight = 28.dp
+
+/**
+ * Letter-key height in dp for the phone's orientation. On a short screen (landscape) keys shrink so
+ * strip and rows take at most 60% of the height, or 80% once the user has set a landscape height.
+ */
+internal fun fittingKeyHeight(feel: KeyFeel, screenWidthDp: Int, screenHeightDp: Int): Int {
+    val landscape = screenWidthDp > screenHeightDp
+    val share = if (landscape && feel.landscapeHeight > 0) 0.8f else 0.6f
+    return KeyHeight.fit(feel.height(landscape), screenHeightDp, share)
+}
 
 private fun isNumberRow(row: List<KeyData>) =
     row.all { it.keyType == KeyType.CHARACTER && it.primary.singleOrNull()?.isDigit() == true }
@@ -129,13 +144,18 @@ private val PreviewHeight = 56.dp
 
 /**
  * The keyboard: strip, then key rows. Colours follow the system light/dark setting.
+ *
+ * @param preview Drawn in the app's settings: follows a height being dragged at once, with no
+ *   animation and no room kept above it for a taller layout.
  */
 @Composable
 fun KeyboardView(
     keyboard: KeyboardController = viewModel<KeyboardViewModel>().controller,
-    onInsetsChange: (visibleTop: Int, extraTop: Int) -> Unit = { _, _ -> }
+    onInsetsChange: (visibleTop: Int, extraTop: Int) -> Unit = { _, _ -> },
+    preview: Boolean = false
 ) {
     val state by keyboard.state.collectAsState()
+    val rollover = remember { KeyRollover() }
     val colors = keyboardColors(state.feel)
     LightNavigationButtons(!colors.dark)
     val enterLabel = enterKeyLabel(state.field)
@@ -149,16 +169,20 @@ fun KeyboardView(
 
     // Height changes (key height setting, a layout with another row, a panel) animate instead of
     // jumping: keys grow or shrink smoothly, and the keyboard's outline follows with a spring.
-    // On a short screen (landscape) keys shrink so strip and rows take at most 60% of the height
-    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    val resize: AnimationSpec<Dp> = if (preview) snap() else tween(220, easing = FastOutSlowInEasing)
+    val configuration = LocalConfiguration.current
     // Emoji search words load in the background with the emoji list
     val emojiWords by EmojiData.keywords.collectAsState()
     LaunchedEffect(emojiWords) { keyboard.emojiKeywords = emojiWords }
-    val tallestRows = NepaliLayout.getLayout().rows.size
-    val fittingKeyHeight = ((screenHeight * 0.6f - StripHeight) / tallestRows - RowGap).coerceAtLeast(MinKeyHeight)
-    val targetKeyHeight = minOf(state.feel.height.dp.dp, fittingKeyHeight)
-    val keyHeight by animateDpAsState(targetKeyHeight, tween(220, easing = FastOutSlowInEasing), label = "keyHeight")
+    val targetKeyHeight = fittingKeyHeight(state.feel, configuration.screenWidthDp, configuration.screenHeightDp).dp
+    val keyHeight by animateDpAsState(targetKeyHeight, resize, label = "keyHeight")
     val numberRowKeyHeight = keyHeight - 6.dp
+
+    // A buzz too: someone speaking may not be looking at the strip
+    val view = LocalView.current
+    LaunchedEffect(state.voiceError) {
+        if (state.voiceError != null && state.feel.vibrate) errorBuzz(view.context)
+    }
 
     // A layout with another row (traditional Nepali has six, English five) changes the height. The
     // window never resizes for it (that flickers): a transparent spacer reserves room for the
@@ -171,17 +195,17 @@ fun KeyboardView(
     var settledRows by remember { mutableStateOf(rowsTarget) }
     val rowsHeight by animateDpAsState(
         rowsTarget,
-        tween(220, easing = FastOutSlowInEasing),
+        resize,
         label = "rowsHeight",
         finishedListener = { settledRows = it }
     )
     // With only the strip showing there's nothing to reserve room for (it would push the strip
     // off a landscape screen); connecting or removing a keyboard may resize the window once.
-    val reservedRows = if (stripOnly) 0.dp else remember(targetKeyHeight) {
+    val reservedRows = if (stripOnly || preview) 0.dp else remember(targetKeyHeight) {
         listOf(EnglishLayout.getLayout(), NepaliLayout.getLayout()).maxOf { layout ->
             layout.rows.fold(0.dp) { sum, row -> sum + rowHeight(row, targetKeyHeight, targetKeyHeight - 6.dp) + RowGap }
         }
-    }.coerceAtLeast(rowsTarget)
+    }.coerceAtLeast(if (preview) 0.dp else rowsTarget)
     val reportedRows = maxOf(rowsTarget, settledRows)
     val density = LocalDensity.current
     val extraTop = with(density) { (reportedRows - rowsHeight).coerceAtLeast(0.dp).roundToPx() }
@@ -364,6 +388,7 @@ fun KeyboardView(
                             colors = colors,
                             height = if (isNumberRow) numberRowKeyHeight else keyHeight,
                             feel = state.feel,
+                            rollover = rollover,
                             onTap = { keyboard.onKeyClick(key) },
                             onLongPress = when {
                                 isLanguageKey -> ({ keyboard.onLanguageLongPress() })
@@ -564,6 +589,10 @@ private fun keyVisual(
     }
 }
 
+/** Letters, digits, space and Enter; see [KeyRollover]. */
+private val KeyData.rolls: Boolean
+    get() = keyType == KeyType.CHARACTER || primary == " " || primary == "↵"
+
 /** What TalkBack reads and offers for a key. */
 private data class KeyA11y(
     val label: String,
@@ -602,7 +631,7 @@ private fun languageName(mode: LanguageMode): String = stringResource(
 )
 
 /**
- * One key. Taps fire on release; a long-press types the corner hint; backspace deletes on
+ * One key. Taps fire on release, or once the next key is touched ([KeyRollover]); a long-press types the corner hint; backspace deletes on
  * touch-down and repeats while held. Each press gives a light haptic tick, and character keys
  * show a preview bubble above the finger.
  *
@@ -616,6 +645,7 @@ private fun Key(
     colors: KeyboardColors,
     height: Dp,
     feel: KeyFeel,
+    rollover: KeyRollover,
     onTap: () -> Unit,
     onLongPress: (() -> Unit)?,
     onRepeatStart: (() -> Unit)?,
@@ -634,7 +664,6 @@ private fun Key(
     val currentFeel by rememberUpdatedState(feel)
     val currentKey by rememberUpdatedState(key)
     val repeating = onRepeatStart != null
-    val hasLongPress = onLongPress != null
     // Press feedback: a quick tint (in fast, out slower) and a slight shrink that springs back.
     // The tint mixes in the text colour, so it darkens keys in light mode and lightens them in dark.
     // Flat keys (key borders off) have no fill at rest, only the press tint; Enter keeps its accent.
@@ -678,25 +707,44 @@ private fun Key(
                 onClick { tap(); true }
                 if (a11y.actions.isNotEmpty()) customActions = a11y.actions
             }
-            .pointerInput(key.primary, repeating, hasLongPress) {
-                detectTapGestures(
-                    onPress = {
-                        pressed = true
-                        if (currentFeel.vibrate) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                        if (currentFeel.sound) playKeySound(view.context, currentKey)
+            // Not keyed on whether there's a long-press: typing the held key can turn shift off,
+            // which gives this key its corner hint back and would drop the touch already on it
+            .pointerInput(key.primary, repeating) {
+                awaitEachGesture {
+                    awaitFirstDown().consume()
+                    pressed = true
+                    if (currentFeel.vibrate) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    if (currentFeel.sound) playKeySound(view.context, currentKey)
+                    val press = rollover.press(rolls = currentKey.rolls) { if (!repeating) tap() }
+                    try {
                         if (repeating) tap()
-                        tryAwaitRelease()
+                        val up = try {
+                            withTimeout(currentFeel.longPressMs.takeIf { it > 0 }?.toLong() ?: viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation() }
+                        } catch (_: PointerEventTimeoutCancellationException) {
+                            if (repeating) {
+                                repeatStart?.invoke()
+                            } else {
+                                longPress?.let { if (press.finish()) it() }
+                            }
+                            // The finger may slide while it holds; only lifting it ends the press
+                            do {
+                                val event = awaitPointerEvent()
+                                event.changes.forEach { it.consume() }
+                            } while (event.changes.any { it.pressed })
+                            press.release()
+                            null
+                        }
+                        if (up != null) {
+                            up.consume()
+                            press.release()
+                        }
+                    } finally {
+                        // Nothing more to type if the touch was cancelled
+                        press.finish()
                         pressed = false
-                        // Stop repeating on release or when the gesture is cancelled
                         if (repeating) repeatEnd?.invoke()
-                    },
-                    onTap = { if (!repeating) tap() },
-                    onLongPress = when {
-                        repeating -> { _ -> repeatStart?.invoke() }
-                        hasLongPress -> { _ -> longPress?.invoke() }
-                        else -> null
                     }
-                )
+                }
             }
     ) {
         Box(
@@ -709,7 +757,9 @@ private fun Key(
                 .background(background),
             contentAlignment = Alignment.Center
         ) {
-            KeyContent(visual)
+            val base = visual.fontSize.value
+            val size = if (key.keyType == KeyType.CHARACTER) feel.fontSize(base, height.value) else base
+            Box(Modifier.offset(y = feel.letterDrop(visual.text.orEmpty(), base, size).dp)) { KeyContent(visual, size.sp) }
             visual.hint?.let {
                 Text(
                     text = it,
@@ -752,7 +802,7 @@ private fun playKeySound(context: Context, key: KeyData) {
 }
 
 @Composable
-private fun KeyContent(visual: KeyVisual) {
+private fun KeyContent(visual: KeyVisual, fontSize: TextUnit) {
     if (visual.icon != null) {
         Icon(
             painter = painterResource(visual.icon),
@@ -764,7 +814,7 @@ private fun KeyContent(visual: KeyVisual) {
         Text(
             text = visual.text.orEmpty(),
             color = visual.content,
-            fontSize = visual.fontSize,
+            fontSize = fontSize,
             fontWeight = FontWeight.Normal,
             textAlign = TextAlign.Center,
             maxLines = 1,

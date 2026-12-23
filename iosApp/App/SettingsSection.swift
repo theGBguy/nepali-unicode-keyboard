@@ -15,7 +15,12 @@ struct TypingSettings: View {
     @AppStorage(SharedSettings.Key.nepaliStyle, store: SharedSettings.group)
     private var style: NepaliStyle = .romanized
     @AppStorage(SharedSettings.Key.keyHeight, store: SharedSettings.group)
-    private var keySize: KeySize = .normal
+    private var keyHeight = KeySize.normal.rawValue
+    @State private var adjustHeight = false
+    @AppStorage(SharedSettings.Key.longPress, store: SharedSettings.group)
+    private var longPress = SharedSettings.defaultLongPress
+    @AppStorage(SharedSettings.Key.letterSize, store: SharedSettings.group)
+    private var letterSize: LetterSizeChoice = .normal
     @AppStorage(SharedSettings.Key.theme, store: SharedSettings.group)
     private var theme: KeyboardThemeChoice = .system
     @AppStorage(SharedSettings.Key.keyBorders, store: SharedSettings.group)
@@ -74,15 +79,38 @@ struct TypingSettings: View {
                 handwritingRow
                 RowDivider()
                 clipboard
+                RowDivider(inset: 16)
+                longPressDelay
             }
             // Like Android: how the keyboard looks, right above the try-it field
             SettingsGroup("Look") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Key height")
-                    Picker("Key height", selection: $keySize) {
-                        Text("Short").tag(KeySize.short)
-                        Text("Normal").tag(KeySize.normal)
-                        Text("Tall").tag(KeySize.tall)
+                    Text("Keyboard height")
+                    // A height set by dragging matches no segment, so none is selected
+                    Picker("Keyboard height", selection: $keyHeight) {
+                        Text("Short").tag(KeySize.short.rawValue)
+                        Text("Normal").tag(KeySize.normal.rawValue)
+                        Text("Tall").tag(KeySize.tall.rawValue)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+                .padding(16)
+                RowDivider(inset: 16)
+                LinkRow(icon: "arrow.up.and.down", title: "Adjust height",
+                        value: KeySize(rawValue: keyHeight) == nil ? String(localized: "Custom") : nil) {
+                    // The keyboard, if the try-it field has it open, would cover the drawing
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    adjustHeight = true
+                }
+                .fullScreenCover(isPresented: $adjustHeight) { AdjustHeightView() }
+                RowDivider(inset: 16)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Letter size")
+                    Picker("Letter size", selection: $letterSize) {
+                        Text("Normal").tag(LetterSizeChoice.normal)
+                        Text("Large").tag(LetterSizeChoice.large)
+                        Text("Largest").tag(LetterSizeChoice.largest)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
@@ -98,7 +126,8 @@ struct TypingSettings: View {
                 SwitchRow(icon: "square.dashed", title: "Key borders", subtitle: "Off gives flat keys", isOn: $keyBorders)
             }
             .padding(.top, 28)
-            .onChange(of: keySize) { _ in onChange() }
+            .onChange(of: keyHeight) { _ in onChange() }
+            .onChange(of: letterSize) { _ in onChange() }
             .onChange(of: theme) { _ in onChange() }
             .onChange(of: keyBorders) { _ in onChange() }
         }
@@ -131,6 +160,30 @@ struct TypingSettings: View {
             } message: {
                 Text("This removes every saved item, including pinned ones.")
             }
+    }
+
+    /** How long to hold a key for its corner character. */
+    private var longPressDelay: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Long-press delay")
+                Spacer()
+                Text("\(longPress) ms").foregroundStyle(.secondary).monospacedDigit()
+            }
+            .accessibilityHidden(true)
+            Slider(value: Binding(get: { Double(longPress) }, set: { longPress = Int($0) }), in: 200...800, step: 50) {
+                Text("Long-press delay")
+            } minimumValueLabel: {
+                Text("Shorter").font(.footnote).foregroundStyle(.secondary)
+            } maximumValueLabel: {
+                Text("Longer").font(.footnote).foregroundStyle(.secondary)
+            } onEditingChanged: { editing in
+                if !editing { onChange() }
+            }
+            .tint(Color.crimson)
+            .accessibilityValue(Text("\(longPress) ms"))
+        }
+        .padding(16)
     }
 
     /**

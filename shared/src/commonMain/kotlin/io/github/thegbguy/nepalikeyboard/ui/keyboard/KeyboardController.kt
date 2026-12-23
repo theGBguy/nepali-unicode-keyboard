@@ -138,8 +138,6 @@ class KeyboardController(scopeFactory: () -> CoroutineScope) {
     // Speech recognition (set by the platform)
     private var speechRecognitionManager: VoiceInput? = null
 
-    // Job for clearing voice error after delay
-    private var voiceErrorClearJob: Job? = null
 
     init {
         // Initialize with English layout
@@ -151,6 +149,7 @@ class KeyboardController(scopeFactory: () -> CoroutineScope) {
      */
     fun onKeyClick(key: KeyData) {
         if (_state.value.pasteSuggestion != null) _state.update { it.copy(pasteSuggestion = null) }
+        if (_state.value.voiceError != null) _state.update { it.copy(voiceError = null) }
         // The English full stop stays on offer through the space typed after the ।.
         val keepStopChoice = fullStopChoice && key.keyType == KeyType.ACTION && key.primary == " "
         fullStopChoice = false
@@ -1474,6 +1473,7 @@ class KeyboardController(scopeFactory: () -> CoroutineScope) {
                 }
             }
 
+            /** Stays until the next key, a retry or another field: a timed message is easily missed while speaking. */
             override fun onError(error: VoiceError) {
                 _state.update {
                     it.copy(
@@ -1481,12 +1481,6 @@ class KeyboardController(scopeFactory: () -> CoroutineScope) {
                         voiceError = error,
                         partialVoiceResult = null
                     )
-                }
-                // Clear error after 3 seconds
-                voiceErrorClearJob?.cancel()
-                voiceErrorClearJob = scope.launch {
-                    delay(3000)
-                    _state.update { it.copy(voiceError = null) }
                 }
             }
 
@@ -1552,6 +1546,7 @@ class KeyboardController(scopeFactory: () -> CoroutineScope) {
      */
     fun startVoiceInput() {
         if (!_state.value.field.allowsVoice) return
+        _state.update { it.copy(voiceError = null) }
 
         // Check microphone permission first
         if (!hasMicrophonePermission()) {
@@ -1561,12 +1556,6 @@ class KeyboardController(scopeFactory: () -> CoroutineScope) {
             }
             _state.update {
                 it.copy(voiceError = VoiceError.MIC_PERMISSION)
-            }
-            // Clear error after 4 seconds
-            voiceErrorClearJob?.cancel()
-            voiceErrorClearJob = scope.launch {
-                delay(4000)
-                _state.update { it.copy(voiceError = null) }
             }
             return
         }
@@ -1615,7 +1604,6 @@ class KeyboardController(scopeFactory: () -> CoroutineScope) {
 
     /** Stops everything this controller started and releases speech recognition. */
     fun close() {
-        voiceErrorClearJob?.cancel()
         speechRecognitionManager?.destroy()
         if (scopeDelegate.isInitialized()) scope.cancel()
     }

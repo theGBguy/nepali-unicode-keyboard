@@ -13,6 +13,7 @@ import io.github.thegbguy.nepalikeyboard.domain.smart.SmartSource
  *   words in Devanagari (आज, भोलि …) just before the cursor, or `today`/`tomorrow`/`yesterday` in
  *   English. Offers that day as `२०८३ कार्तिक १०, मंगलबार` and `२०८३/०७/१०`.
  * - `miti` / मिति: `मिति: २०८३/०७/१०`, for letters and forms.
+ * - `date`: today's AD date (`27 October 2026`), then the BS one.
  * - A typed date (`2026-10-21`, `21/10/2026`, `२०८३-०७-०४`, with - / or .): an AD year gets its BS
  *   date and a BS year its AD date. Years 2000–2034 could be either, so both are offered.
  *
@@ -38,14 +39,16 @@ class DateSource(private val today: () -> Long = { Gregorian.todayInNepal() }) :
             LanguageMode.ENGLISH -> ENGLISH_DAYS[key]
             else -> ROMAN_DAYS[key] ?: NEPALI_DAYS[word]
         } ?: return null
-        val day = today() + (if (offset == MITI) 0 else offset)
+        val day = today() + (if (offset == MITI || offset == DATE_WORD) 0 else offset)
         val bs = BsCalendar.toBs(day) ?: return null
         val consumed = word.length + space.length
-        val results = if (offset == MITI) {
-            val label = if (nepali) "मिति: " else "Date: "
-            listOf(label + numeric(bs, nepali), label + long(bs, day, nepali))
-        } else {
-            listOf(long(bs, day, nepali), numeric(bs, nepali))
+        val results = when (offset) {
+            MITI -> {
+                val label = if (nepali) "मिति: " else "Date: "
+                listOf(label + numeric(bs, nepali), label + long(bs, day, nepali))
+            }
+            DATE_WORD -> listOf(ad(day, nepali), long(bs, day, nepali))
+            else -> listOf(long(bs, day, nepali), numeric(bs, nepali))
         }
         return results.map { SmartMatch(it + space, consumed, SmartAction.Kind.DATE) }
     }
@@ -124,19 +127,22 @@ class DateSource(private val today: () -> Long = { Gregorian.todayInNepal() }) :
         /** Offset used for मिति: today, written as a form date. */
         const val MITI = Int.MIN_VALUE
 
+        /** For the English word: today, as an AD date first. */
+        const val DATE_WORD = Int.MIN_VALUE + 1
+
         val ROMAN_DAYS = mapOf(
             "aaja" to 0, "aaj" to 0, "aja" to 0,
             "bholi" to 1, "bholli" to 1,
             "parsi" to 2, "parshi" to 2,
             "hijo" to -1,
             "asti" to -2,
-            "miti" to MITI
+            "miti" to MITI, "date" to DATE_WORD
         )
         val NEPALI_DAYS = mapOf(
             "आज" to 0, "भोलि" to 1, "भोली" to 1, "पर्सि" to 2, "पर्सी" to 2,
             "हिजो" to -1, "अस्ति" to -2, "मिति" to MITI
         )
-        val ENGLISH_DAYS = mapOf("today" to 0, "tomorrow" to 1, "yesterday" to -1)
+        val ENGLISH_DAYS = mapOf("today" to 0, "tomorrow" to 1, "yesterday" to -1, "date" to DATE_WORD)
 
         private const val D = "[0-9०-९]"
         /** Y-M-D or D-M-Y with - / or . at the end of the text. */

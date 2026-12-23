@@ -27,6 +27,7 @@ import io.github.thegbguy.nepalikeyboard.locale.AppLanguage
 import io.github.thegbguy.nepalikeyboard.ui.guide.TypingGuideScreen
 import io.github.thegbguy.nepalikeyboard.ui.keyboard.KeyFeel
 import io.github.thegbguy.nepalikeyboard.ui.keyboard.SharedKeyboardPrefs
+import io.github.thegbguy.nepalikeyboard.ui.settings.AdjustHeightScreen
 import io.github.thegbguy.nepalikeyboard.ui.settings.LanguageDialog
 import io.github.thegbguy.nepalikeyboard.ui.settings.LicencesScreen
 import io.github.thegbguy.nepalikeyboard.ui.settings.SettingsLink
@@ -98,6 +99,15 @@ class MainActivity : ComponentActivity() {
                     screen == Screen.PRIVACY -> PrivacyScreen(onBack = { screen = Screen.MAIN })
                     screen == Screen.LICENCES -> LicencesScreen(onBack = { screen = Screen.MAIN })
                     screen == Screen.GUIDE -> TypingGuideScreen(onBack = { screen = Screen.MAIN })
+                    screen == Screen.ADJUST_HEIGHT -> AdjustHeightScreen(
+                        feel = feel,
+                        nepaliStyle = nepaliStyle,
+                        onHeight = { landscape, height ->
+                            if (landscape) keyboardPrefs.keyHeightLandscape = height else keyboardPrefs.keyHeight = height
+                            feel = keyboardPrefs.feel
+                        },
+                        onDone = { screen = Screen.MAIN }
+                    )
                     setupDone -> SettingsScreen(
                         status = status,
                         nepaliStyle = nepaliStyle,
@@ -110,10 +120,12 @@ class MainActivity : ComponentActivity() {
                         onTryTextChange = { tryText = it },
                         onStyleChange = onStyleChange,
                         onHeightChange = { keyboardPrefs.keyHeight = it; feel = keyboardPrefs.feel },
+                        onLetterSizeChange = { keyboardPrefs.letterSize = it; feel = keyboardPrefs.feel },
                         onThemeChange = { keyboardPrefs.theme = it; feel = keyboardPrefs.feel },
                         onKeyBordersChange = { keyboardPrefs.keyBorders = it; feel = keyboardPrefs.feel },
                         onVibrateChange = { keyboardPrefs.vibrate = it; feel = keyboardPrefs.feel },
                         onSoundChange = { keyboardPrefs.sound = it; feel = keyboardPrefs.feel },
+                        onLongPressChange = { keyboardPrefs.longPressMs = it; feel = keyboardPrefs.feel },
                         smartSuggestions = smartSuggestions,
                         onSmartSuggestionsChange = { keyboardPrefs.smartSuggestions = it; smartSuggestions = it },
                         autoCapitalise = autoCapitalise,
@@ -141,6 +153,7 @@ class MainActivity : ComponentActivity() {
                                 SettingsLink.PRIVACY -> screen = Screen.PRIVACY
                                 SettingsLink.LICENCES -> screen = Screen.LICENCES
                                 SettingsLink.GUIDE -> screen = Screen.GUIDE
+                                SettingsLink.ADJUST_HEIGHT -> screen = Screen.ADJUST_HEIGHT
                                 SettingsLink.FEEDBACK -> sendFeedback()
                                 SettingsLink.RATE -> openPlayStore()
                                 SettingsLink.PRIVACY_POLICY -> open(PRIVACY_POLICY_URL)
@@ -266,7 +279,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private enum class Screen { MAIN, PRIVACY, LICENCES, GUIDE }
+    private enum class Screen { MAIN, PRIVACY, LICENCES, GUIDE, ADJUST_HEIGHT }
 
     private companion object {
         const val SUPPORT_EMAIL = "nepali.indie.dev@gmail.com"

@@ -33,6 +33,13 @@ class DateSourceTest {
     }
 
     @Test
+    fun `date gives the AD date first`() {
+        assertEquals(listOf("27 October 2026/4", "2083 Kartik 10 B.S./4"), offers("date", LanguageMode.ENGLISH))
+        assertEquals(listOf("सन् २०२६ अक्टोबर २७, मंगलबार/4", "२०८३ कार्तिक १०, मंगलबार/4"), offers("date"))
+        assertEquals(emptyList<String>(), offers("update", LanguageMode.ENGLISH))
+    }
+
+    @Test
     fun `English mode`() {
         assertEquals(listOf("2083 Kartik 10 B.S./5", "2083/07/10 B.S./5"), offers("Today", LanguageMode.ENGLISH))
         assertEquals("2083 Kartik 11 B.S./8", offers("tomorrow", LanguageMode.ENGLISH).first())

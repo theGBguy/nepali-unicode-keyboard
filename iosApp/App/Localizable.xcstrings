@@ -1,12 +1,32 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld ms": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ms"
+          }
+        }
+      }
+    },
     "Added": {
       "localizations": {
         "ne": {
           "stringUnit": {
             "state": "translated",
             "value": "थपिएको छ"
+          }
+        }
+      }
+    },
+    "Adjust height": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उचाइ मिलाउनुहोस्"
           }
         }
       }
@@ -161,6 +181,16 @@
         }
       }
     },
+    "Custom": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आफ्नै नाप"
+          }
+        }
+      }
+    },
     "Dark": {
       "localizations": {
         "ne": {
@@ -187,6 +217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "भयो"
+          }
+        }
+      }
+    },
+    "Drag the handle up or down.": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ह्यान्डललाई माथि वा तल तान्नुहोस्।"
           }
         }
       }
@@ -344,22 +384,22 @@
         }
       }
     },
-    "Key height": {
-      "localizations": {
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कीको उचाइ"
-          }
-        }
-      }
-    },
     "Keyboard": {
       "localizations": {
         "ne": {
           "stringUnit": {
             "state": "translated",
             "value": "किबोर्ड"
+          }
+        }
+      }
+    },
+    "Keyboard height": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किबोर्डको उचाइ"
           }
         }
       }
@@ -374,12 +414,52 @@
         }
       }
     },
+    "Landscape": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तेर्सो"
+          }
+        }
+      }
+    },
+    "Large": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ठूलो"
+          }
+        }
+      }
+    },
+    "Largest": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सबैभन्दा ठूलो"
+          }
+        }
+      }
+    },
     "Legal": {
       "localizations": {
         "ne": {
           "stringUnit": {
             "state": "translated",
             "value": "कानुनी"
+          }
+        }
+      }
+    },
+    "Letter size": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अक्षरको आकार"
           }
         }
       }
@@ -400,6 +480,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "उज्यालो"
+          }
+        }
+      }
+    },
+    "Long-press delay": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "थिचिराख्ने समय"
+          }
+        }
+      }
+    },
+    "Longer": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लामो"
           }
         }
       }
@@ -604,6 +704,16 @@
         }
       }
     },
+    "Orientation": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दिशा"
+          }
+        }
+      }
+    },
     "Paper": {
       "localizations": {
         "ne": {
@@ -630,6 +740,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "पासवर्ड फिल्डमा केही हुँदैन"
+          }
+        }
+      }
+    },
+    "Portrait": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ठाडो"
           }
         }
       }
@@ -676,6 +796,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "गलत शब्द वा समस्या रिपोर्ट गर्नुहोस्"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रिसेट"
           }
         }
       }
@@ -736,6 +866,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "होचो"
+          }
+        }
+      }
+    },
+    "Shorter": {
+      "localizations": {
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "छोटो"
           }
         }
       }

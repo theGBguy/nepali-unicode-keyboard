@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 /**
  * Settings the app and the keyboard share through the App Group. The app writes them; the
@@ -19,6 +20,9 @@ enum SharedSettings {
         /** When [nepaliStyle] was last set, in seconds since 1970, so the newer of two copies wins. */
         static let nepaliStyleTime = "nepali_style_time"
         static let keyHeight = "key_height"
+        static let keyHeightLandscape = "key_height_landscape"
+        static let letterSize = "letter_size"
+        static let longPress = "long_press_ms"
         static let theme = "theme"
         static let keyBorders = "key_borders"
         static let smartSuggestions = "smart_suggestions"
@@ -57,6 +61,8 @@ enum SharedSettings {
      */
     static let defaultSound = true
     static let defaultVibrate = false
+    /** How long a key is held for its corner character, in ms. */
+    static let defaultLongPress = 400
 }
 
 /** How Nepali is typed; stored as Android's values. */
@@ -65,9 +71,46 @@ enum NepaliStyle: String, CaseIterable {
     case traditional
 }
 
-/** Key height presets; stored as the shared `KeyHeight` enum's names. */
+/** Size of the letters on the keys; stored as the shared `LetterSize` enum's names. */
+enum LetterSizeChoice: String, CaseIterable {
+    case normal = "NORMAL"
+    case large = "LARGE"
+    case largest = "LARGEST"
+
+    var scale: CGFloat {
+        switch self {
+        case .normal: return 1
+        case .large: return 1.2
+        case .largest: return 1.4
+        }
+    }
+}
+
+/**
+ * Key heights as the app stores them, in the shared `KeyHeight`'s format: a preset's name, or a
+ * number for a height set by dragging. (The app doesn't link the shared Kotlin code.)
+ */
 enum KeySize: String, CaseIterable {
     case short = "SHORT"
     case normal = "NORMAL"
     case tall = "TALL"
+
+    var height: Int {
+        switch self {
+        case .short: return 36
+        case .normal: return 42
+        case .tall: return 48
+        }
+    }
+
+    static let range = 28...64
+
+    static func height(stored: String) -> Int {
+        if let preset = KeySize(rawValue: stored) { return preset.height }
+        return Int(stored).map { min(max($0, range.lowerBound), range.upperBound) } ?? KeySize.normal.height
+    }
+
+    static func stored(height: Int) -> String {
+        allCases.first { $0.height == height }?.rawValue ?? String(height)
+    }
 }
